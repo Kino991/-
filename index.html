@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kino991 — AI Movie Streaming Platform</title>
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -503,12 +504,47 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
     // ==========================================
-    // 1. SUPABASE ТОХИРГОО
+    // 1. FIREBASE & ANALYTICS ТОХИРГОО
+    // ==========================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
+      authDomain: "kino-uzetsgeey.firebaseapp.com",
+      projectId: "kino-uzetsgeey",
+      storageBucket: "kino-uzetsgeey.firebasestorage.app",
+      messagingSenderId: "694453585520",
+      appId: "1:694453585520:web:e0315a750a294ec5a356b5",
+      measurementId: "G-5DGK5Y11Q1"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    let analytics = null;
+    try {
+      analytics = getAnalytics(firebaseApp);
+    } catch (e) {
+      console.warn("Firebase Analytics init skipped:", e);
+    }
+
+    function trackEvent(eventName, params = {}) {
+      if (analytics) {
+        try {
+          logEvent(analytics, eventName, params);
+        } catch (err) {
+          console.warn("Analytics event error:", err);
+        }
+      }
+    }
+
+    // ==========================================
+    // 2. SUPABASE & GOOGLE OAUTH ТОХИРГОО
     // ==========================================
     const SUPABASE_URL = "https://cheiwljlkfugsgykzdis.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // <-- Өөрийн Anon Key-г энд тавина уу
+    const SUPABASE_ANON_KEY = "sb_publishable_r_dkVwPEcoVi44YO3Jur0w_NpH3VpW0";
+    const GOOGLE_CLIENT_ID = "363951613438-tbi71smnmmolfsnlopub4fpql5j0reue.apps.googleusercontent.com";
     const ADMIN_EMAIL = "tt3776444@gmail.com";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -521,7 +557,7 @@
     let paymentPollTimer = null;
 
     // ==========================================
-    // 2. AUTH & SUBSCRIPTION ШАЛГАЛТ
+    // 3. AUTH & SUBSCRIPTION ШАЛГАЛТ
     // ==========================================
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
@@ -557,6 +593,7 @@
     }
 
     async function loginWithGoogle() {
+      trackEvent("login_attempt", { method: "google" });
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -581,7 +618,6 @@
         return;
       }
 
-      // 'subscriptions' хүснэгтээс идэвхтэй хугацаа шалгах
       const { data, error } = await sb
         .from("subscriptions")
         .select("expires_at")
@@ -603,7 +639,7 @@
     }
 
     // ==========================================
-    // 3. КИНО ЖАГСААЛТ & UI RENDER
+    // 4. КИНО ЖАГСААЛТ & UI RENDER
     // ==========================================
     async function loadMovies() {
       const { data, error } = await sb
@@ -649,22 +685,18 @@
     function renderAllSections(movies) {
       if (!movies.length) return;
 
-      // Hero Banner
       const hero = movies[0];
       document.getElementById("heroBanner").style.backgroundImage = `url('${hero.poster_url}')`;
       document.getElementById("heroTitle").textContent = hero.title;
       document.getElementById("heroDesc").textContent = hero.description || "";
       document.getElementById("heroWatchBtn").onclick = () => playMovie(hero);
 
-      // Top Viewed (views-ээр эрэмбэлнэ)
       const topViewed = [...movies].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
       renderMovieList("topViewedRow", topViewed);
 
-      // Trending
       const trending = movies.filter(m => m.is_trending);
       renderMovieList("trendingRow", trending.length ? trending : movies.slice(0, 8));
 
-      // All AI Movies
       renderMovieList("allMoviesGrid", movies);
     }
 
@@ -709,7 +741,7 @@
     }
 
     // ==========================================
-    // 4. SUBSCRIPTION GATING & VIDEO PLAYER
+    // 5. SUBSCRIPTION GATING & VIDEO PLAYER
     // ==========================================
     async function playMovie(movie) {
       if (!currentUser) {
@@ -723,7 +755,8 @@
         return;
       }
 
-      // Үзэлтийн тоо нэмэх
+      trackEvent("watch_movie", { movie_id: movie.id, title: movie.title });
+
       if (movie.id && !String(movie.id).startsWith("sample-")) {
         sb.from("movies")
           .update({ views: (movie.views || 0) + 1 })
@@ -750,7 +783,7 @@
     }
 
     // ==========================================
-    // 5. QPAY ТӨЛБӨРИЙН ЛОГИК
+    // 6. QPAY ТӨЛБӨРИЙН ЛОГИК
     // ==========================================
     function openQPayModal() {
       if (!currentUser) {
@@ -762,6 +795,8 @@
     }
 
     async function createQPayInvoice(planCode, amount) {
+      trackEvent("begin_checkout", { plan: planCode, value: amount, currency: "MNT" });
+
       const area = document.getElementById("qpayInvoiceArea");
       const statusText = document.getElementById("qpayStatusText");
       const qrImg = document.getElementById("qpayQrImage");
@@ -804,7 +839,6 @@
         });
       }
 
-      // Автомат шалгалт эхлүүлэх (5 сек тутамд)
       clearInterval(paymentPollTimer);
       paymentPollTimer = setInterval(() => verifyQPayPayment(true), 5000);
     }
@@ -825,6 +859,7 @@
 
       if (!error && data?.paid) {
         clearInterval(paymentPollTimer);
+        trackEvent("purchase", { transaction_id: activeInvoiceId, currency: "MNT" });
         alert("Төлбөр амжилттай баталгаажлаа! Таны эрх идэвхэжлээ.");
         await checkSubscriptionStatus();
         closeModal("qpayModal");
@@ -834,7 +869,7 @@
     }
 
     // ==========================================
-    // 6. ADMIN PANEL (КИНО НЭМЭХ)
+    // 7. ADMIN PANEL (КИНО НЭМЭХ)
     // ==========================================
     function openAdminModal() {
       if (!isAdmin) return;
@@ -871,6 +906,19 @@
       document.getElementById(id).classList.remove("open");
       if (id === "qpayModal") clearInterval(paymentPollTimer);
     }
+
+    // HTML onclick функцүүдийг window дээр холбох (type="module" учир зайлшгүй)
+    window.loginWithGoogle = loginWithGoogle;
+    window.logout = logout;
+    window.handleSearch = handleSearch;
+    window.resetFilters = resetFilters;
+    window.openQPayModal = openQPayModal;
+    window.createQPayInvoice = createQPayInvoice;
+    window.manualCheckPayment = manualCheckPayment;
+    window.openAdminModal = openAdminModal;
+    window.handleAddMovie = handleAddMovie;
+    window.closeModal = closeModal;
+    window.closePlayer = closePlayer;
 
     // Эхлүүлэх
     initAuth();
