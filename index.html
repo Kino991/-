@@ -452,7 +452,6 @@
     if (!currentUser) return alert("Эхлээд Google-ээр нэвтэрнэ үү!");
     activePlanDays = days;
 
-    // Supabase Edge Function (`create-qpay-invoice`) дуудна
     const { data, error } = await sb.functions.invoke("create-qpay-invoice", {
       body: {
         user_id: currentUser.id,
