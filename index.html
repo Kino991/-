@@ -3,926 +3,325 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kino991 — AI Movie Streaming Platform</title>
-  <!-- Supabase JS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Kino991 — Нэвтрэх</title>
   <style>
-    :root {
-      --bg: #0a0a0f;
-      --surface: #13131d;
-      --surface-hover: #1b1b29;
-      --border: #262638;
-      --primary: #e50914;
-      --primary-hover: #ff1e29;
-      --accent: #7c3aed;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --success: #10b981;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
-    /* Navbar */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(10, 10, 15, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d0f17;
+      color: #f4f6fb;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .logo {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .logo span { color: var(--primary); }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-    .search-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 999px;
-      width: 240px;
-      max-width: 100%;
-      outline: none;
-      font-size: 0.9rem;
-    }
-    .search-box:focus { border-color: var(--primary); }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 9px 16px;
-      transition: 0.2s ease;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn-outline:hover { background: var(--surface-hover); }
-    .btn-admin { background: var(--accent); color: #fff; }
-
-    .sub-badge {
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .sub-badge.inactive {
-      background: rgba(229, 9, 20, 0.15);
-      color: #ff6b6b;
-      border-color: rgba(229, 9, 20, 0.3);
-      cursor: pointer;
-    }
-
-    /* Hero Banner */
-    .hero {
-      position: relative;
-      min-height: 440px;
-      display: flex;
-      align-items: flex-end;
-      padding: 48px 24px;
-      background-size: cover;
-      background-position: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, var(--bg) 8%, rgba(10,10,15,0.65) 55%, rgba(10,10,15,0.35) 100%);
-    }
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 680px;
-    }
-    .hero-tag {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 4px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-    .hero h1 { font-size: 2.3rem; margin-bottom: 10px; line-height: 1.2; }
-    .hero p { color: #d1d5db; margin-bottom: 20px; font-size: 0.98rem; }
-    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    /* Sections */
-    main { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
-    section { margin-bottom: 40px; }
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .section-header h2 { font-size: 1.25rem; font-weight: 700; }
-
-    /* Horizontal Row */
-    .row-scroll {
-      display: flex;
-      gap: 16px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      scrollbar-width: thin;
-    }
-    .row-scroll .movie-card { min-width: 210px; max-width: 210px; flex-shrink: 0; }
-
-    /* Grid */
-    .movie-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 18px;
-    }
-
-    .movie-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-      cursor: pointer;
-      position: relative;
-    }
-    .movie-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--primary);
-    }
-    .movie-card img {
-      width: 100%;
-      height: 270px;
-      object-fit: cover;
-      display: block;
-      background: #1c1c28;
-    }
-    .movie-info { padding: 12px; }
-    .movie-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .movie-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-    .badge-trending {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(229, 9, 20, 0.92);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
       justify-content: center;
-      z-index: 100;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
       padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .card {
       width: 100%;
-      max-width: 680px;
-      max-height: 92vh;
-      overflow-y: auto;
+      max-width: 420px;
+      background: #171a26;
+      border: 1px solid #282d40;
+      border-radius: 14px;
       padding: 24px;
-      position: relative;
+      box-sizing: border-box;
     }
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      background: var(--surface-hover);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      padding: 0;
-      font-size: 1.1rem;
+    h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
     }
-
-    /* QPay Plans */
-    .plans-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 14px;
-      margin-top: 18px;
+    p.sub {
+      margin: 0 0 20px;
+      color: #9aa3bd;
+      font-size: 14px;
     }
-    .plan-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: 0.2s;
-    }
-    .plan-card.featured {
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 24px rgba(229, 9, 20, 0.2);
-    }
-    .plan-promo {
-      color: #ff2e38;
-      font-weight: 800;
-      font-size: 0.82rem;
-      letter-spacing: 0.2px;
-    }
-    .plan-price {
-      font-size: 1.65rem;
-      font-weight: 800;
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #2f3650;
+      background: #22273a;
       color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
     }
-
-    /* QPay QR View */
-    .qpay-box {
-      text-align: center;
-      margin-top: 16px;
-      padding: 16px;
-      background: var(--bg);
-      border-radius: 12px;
-      border: 1px solid var(--border);
+    .btn:hover {
+      background: #2c334c;
     }
-    .qpay-box img {
-      width: 210px;
-      height: 210px;
-      background: #fff;
-      padding: 8px;
-      border-radius: 10px;
-      margin: 12px auto;
-      display: block;
+    .btn-primary {
+      background: #4f46e5;
+      border-color: #4f46e5;
     }
-    .bank-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 12px;
+    .btn-primary:hover {
+      background: #4338ca;
     }
-    .bank-links a {
-      background: var(--surface-hover);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.8rem;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .btn-danger {
+      background: #3b1d24;
+      border-color: #6e2b38;
+      color: #ffb4c2;
     }
-
-    /* Admin Form */
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    .form-group input, .form-group textarea, .form-group select {
+    input {
       width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #2f3650;
+      background: #10131d;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-top: 10px;
+    }
+    .divider {
+      margin: 20px 0;
+      border-top: 1px solid #262b3d;
+    }
+    .status {
+      margin-top: 14px;
       padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-
-    /* Video Player */
-    .video-wrapper {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
       border-radius: 10px;
-      overflow: hidden;
-      margin-top: 12px;
+      background: #121520;
+      border: 1px solid #252a3c;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-line;
     }
-    .video-wrapper video, .video-wrapper iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #262c44;
+      color: #c7d2fe;
+      margin-bottom: 10px;
     }
   </style>
+
+  <!-- Firebase Compat SDK (таны өгсөн firebase.auth() жишээнүүдтэй нийцтэй) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body>
+  <div class="card">
+    <div class="badge">Kino991 Auth</div>
+    <h2>Нэвтрэх &amp; Баталгаажуулалт</h2>
+    <p class="sub">Google эсвэл утасны дугаараар (+976...) нэвтэрнэ үү.</p>
 
-  <!-- Header -->
-  <header>
-    <div class="logo" onclick="resetFilters()">KINO<span>991</span></div>
-    <div class="nav-actions">
-      <input type="text" id="searchInput" class="search-box" placeholder="AI кино хайх..." oninput="handleSearch()" />
-      <span id="subStatusBadge" class="sub-badge inactive" style="display:none;" onclick="openQPayModal()">Эрх идэвхжүүлэх</span>
-      <button id="adminBtn" class="btn-admin" style="display:none;" onclick="openAdminModal()">+ Admin</button>
-      <button id="authBtn" class="btn-primary" onclick="loginWithGoogle()">Google-ээр нэвтрэх</button>
-    </div>
-  </header>
+    <!-- 1. Google нэвтрэлт -->
+    <button id="google-login-btn" class="btn btn-primary" type="button">
+      Google-ээр нэвтрэх
+    </button>
 
-  <!-- Hero Banner -->
-  <div id="heroBanner" class="hero" style="background-image: url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=1600&q=80');">
-    <div class="hero-content">
-      <span class="hero-tag">AI Cinema • Онцлох</span>
-      <h1 id="heroTitle">Kino991 AI Кино Платформ</h1>
-      <p id="heroDesc">Хиймэл оюун ухаанаар бүтээгдсэн шилдэг кино, богино хэмжээний бүтээлүүдийг өндөр чанартайгаар шууд үзээрэй.</p>
-      <div class="hero-btns">
-        <button id="heroWatchBtn" class="btn-primary">▶ Одоо үзэх</button>
-        <button class="btn-outline" onclick="openQPayModal()">Багц сонгох (QPay)</button>
-      </div>
-    </div>
+    <div class="divider"></div>
+
+    <!-- 2. Утасны дугаараар нэвтрэх (Phone Auth + reCAPTCHA) -->
+    <input
+      id="phone-input"
+      type="tel"
+      placeholder="+97688112233 эсвэл туршилтын дугаар"
+    />
+    <div id="recaptcha-container" style="margin-top: 10px;"></div>
+    <button id="send-code-btn" class="btn" type="button">
+      Баталгаажуулах код илгээх
+    </button>
+
+    <!-- 3. Ирсэн / туршилтын 6 оронтой код оруулах -->
+    <input
+      id="otp-input"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="6 оронтой код (жишээ нь 123456)"
+    />
+    <button id="verify-code-btn" class="btn btn-primary" type="button">
+      Код баталгаажуулж нэвтрэх
+    </button>
+
+    <!-- 4. Гарах -->
+    <button id="logout-btn" class="btn btn-danger" type="button">
+      Гарах (Sign out)
+    </button>
+
+    <div id="status-box" class="status">Төлөв: Хүлээж байна...</div>
   </div>
 
-  <!-- Main Content -->
-  <main>
-    <section id="topViewedSection">
-      <div class="section-header">
-        <h2>🔥 Хамгийн их үзэлттэй (Top Viewed)</h2>
-      </div>
-      <div id="topViewedRow" class="row-scroll"></div>
-    </section>
-
-    <section id="trendingSection">
-      <div class="section-header">
-        <h2>⚡ Трэнд болж буй (Trending)</h2>
-      </div>
-      <div id="trendingRow" class="row-scroll"></div>
-    </section>
-
-    <section>
-      <div class="section-header">
-        <h2>🎬 Бүх AI кинонууд (All AI Movies)</h2>
-      </div>
-      <div id="allMoviesGrid" class="movie-grid"></div>
-    </section>
-  </main>
-
-  <!-- QPay Subscription Modal -->
-  <div id="qpayModal" class="modal-backdrop">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('qpayModal')">✕</button>
-      <h2>Эрх сунгах / Багц сонгох (QPay)</h2>
-      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">
-        Кино үзэхийн тулд доорх багцуудаас сонгон QPay-ээр төлбөрөө төлнө үү.
-      </p>
-
-      <div class="plans-grid">
-        <div class="plan-card">
-          <div>
-            <h3>30 хоног</h3>
-            <p style="color: var(--muted); font-size: 0.85rem;">1 сарын хязгааргүй эрх</p>
-          </div>
-          <div class="plan-price">14,900₮</div>
-          <button class="btn-outline" onclick="createQPayInvoice('30_days', 14900)">Сонгох</button>
-        </div>
-
-        <div class="plan-card">
-          <div>
-            <h3>3 сар</h3>
-            <p style="color: var(--muted); font-size: 0.85rem;">90 хоногийн хязгааргүй эрх</p>
-          </div>
-          <div class="plan-price">24,900₮</div>
-          <button class="btn-outline" onclick="createQPayInvoice('3_months', 24900)">Сонгох</button>
-        </div>
-
-        <div class="plan-card featured">
-          <div>
-            <div class="plan-promo">Илүү хямд • Илүү удаан</div>
-            <h3 style="margin-top: 4px;">1 жил</h3>
-            <p style="color: var(--muted); font-size: 0.85rem;">365 хоногийн VIP эрх</p>
-          </div>
-          <div class="plan-price">64,900₮</div>
-          <button class="btn-primary" onclick="createQPayInvoice('1_year', 64900)">Сонгох</button>
-        </div>
-      </div>
-
-      <div id="qpayInvoiceArea" class="qpay-box" style="display:none;">
-        <p id="qpayStatusText" style="font-weight: 600;">QR код уншуулж төлбөрөө төлнө үү</p>
-        <img id="qpayQrImage" src="" alt="QPay QR" />
-        <div id="qpayBankLinks" class="bank-links"></div>
-        <button id="checkPaymentBtn" class="btn-primary" style="margin-top: 14px;" onclick="manualCheckPayment()">
-          Төлбөр шалгах
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Video Player Modal -->
-  <div id="playerModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 860px;">
-      <button class="modal-close" onclick="closePlayer()">✕</button>
-      <h2 id="playerTitle">Киноны нэр</h2>
-      <p id="playerDesc" style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;"></p>
-      <div id="videoContainer" class="video-wrapper"></div>
-    </div>
-  </div>
-
-  <!-- Admin Modal -->
-  <div id="adminModal" class="modal-backdrop">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('adminModal')">✕</button>
-      <h2>Admin Panel — Шинэ AI кино нэмэх</h2>
-      <form id="addMovieForm" style="margin-top: 16px;" onsubmit="handleAddMovie(event)">
-        <div class="form-group">
-          <label>Киноны нэр</label>
-          <input type="text" id="mTitle" required placeholder="Жишээ: Cyberpunk Ulaanbaatar" />
-        </div>
-        <div class="form-group">
-          <label>Тайлбар</label>
-          <textarea id="mDesc" rows="3" required placeholder="Киноны товч агуулга..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Poster зургийн холбоос (URL)</label>
-          <input type="url" id="mPoster" required placeholder="https://..." />
-        </div>
-        <div class="form-group">
-          <label>Видео холбоос (MP4 эсвэл Embed URL)</label>
-          <input type="url" id="mVideo" required placeholder="https://..." />
-        </div>
-        <div class="form-group">
-          <label>Төрөл / Ангилал</label>
-          <input type="text" id="mGenre" value="AI Sci-Fi" />
-        </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="mTrending" style="width:auto;" />
-          <label for="mTrending" style="margin:0;">Trending хэсэгт харуулах</label>
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Кино хадгалах</button>
-      </form>
-    </div>
-  </div>
-
-  <script type="module">
-    // ==========================================
-    // 1. FIREBASE & ANALYTICS ТОХИРГОО
-    // ==========================================
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
-
+  <script>
+    // Өөрийн Firebase төслийн тохиргоог энд оруулна
     const firebaseConfig = {
-      apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
-      authDomain: "kino-uzetsgeey.firebaseapp.com",
-      projectId: "kino-uzetsgeey",
-      storageBucket: "kino-uzetsgeey.firebasestorage.app",
-      messagingSenderId: "694453585520",
-      appId: "1:694453585520:web:e0315a750a294ec5a356b5",
-      measurementId: "G-5DGK5Y11Q1"
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const firebaseApp = initializeApp(firebaseConfig);
-    let analytics = null;
-    try {
-      analytics = getAnalytics(firebaseApp);
-    } catch (e) {
-      console.warn("Firebase Analytics init skipped:", e);
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
     }
 
-    function trackEvent(eventName, params = {}) {
-      if (analytics) {
-        try {
-          logEvent(analytics, eventName, params);
-        } catch (err) {
-          console.warn("Analytics event error:", err);
-        }
-      }
-    }
-
-    // ==========================================
-    // 2. SUPABASE & GOOGLE OAUTH ТОХИРГОО
-    // ==========================================
-    const SUPABASE_URL = "https://cheiwljlkfugsgykzdis.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_r_dkVwPEcoVi44YO3Jur0w_NpH3VpW0";
-    const GOOGLE_CLIENT_ID = "363951613438-tbi71smnmmolfsnlopub4fpql5j0reue.apps.googleusercontent.com";
+    const auth = firebase.auth();
     const ADMIN_EMAIL = "tt3776444@gmail.com";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Хэлний тохиргоо (хүсвэл 'mn', 'en', 'it' болгож болно эсвэл useDeviceLanguage())
+    auth.languageCode = "mn";
+    // auth.useDeviceLanguage();
 
-    let currentUser = null;
-    let isAdmin = false;
-    let hasActiveSubscription = false;
-    let allMovies = [];
-    let activeInvoiceId = null;
-    let paymentPollTimer = null;
+    // Туршилтын үед бодит SMS илгээхгүйгээр шалгах бол true болгоно;
+    // жинхэнэ SMS ашиглах үед false болгоорой.
+    auth.settings.appVerificationDisabledForTesting = false;
 
-    // ==========================================
-    // 3. AUTH & SUBSCRIPTION ШАЛГАЛТ
-    // ==========================================
-    async function initAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      await handleUserState(session?.user || null);
+    const statusBox = document.getElementById("status-box");
+    const phoneInput = document.getElementById("phone-input");
+    const otpInput = document.getElementById("otp-input");
 
-      sb.auth.onAuthStateChange(async (_event, newSession) => {
-        await handleUserState(newSession?.user || null);
-      });
+    let confirmationResultGlobal = null;
+    window.recaptchaWidgetId = null;
+
+    function setStatus(msg) {
+      statusBox.textContent = msg;
     }
 
-    async function handleUserState(user) {
-      currentUser = user;
-      const authBtn = document.getElementById("authBtn");
-      const adminBtn = document.getElementById("adminBtn");
-      const subBadge = document.getElementById("subStatusBadge");
+    function normalizePhoneNumber(raw) {
+      const cleaned = (raw || "").trim().replace(/\s+/g, "");
+      if (!cleaned) return "";
+      if (cleaned.startsWith("+")) return cleaned;
+      // 8 оронтой монгол дугаар бичсэн бол +976 залгана
+      if (/^\d{8}$/.test(cleaned)) return `+976${cleaned}`;
+      return cleaned;
+    }
 
+    // reCAPTCHA verifier үүсгэх
+    window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+      size: "normal",
+      callback: (response) => {
+        setStatus("reCAPTCHA амжилттай баталгаажлаа. Код илгээхэд бэлэн.");
+      },
+      "expired-callback": () => {
+        setStatus("reCAPTCHA хугацаа дууссан тул дахин баталгаажуулна уу.");
+        resetRecaptcha();
+      }
+    });
+
+    window.recaptchaVerifier.render().then((widgetId) => {
+      window.recaptchaWidgetId = widgetId;
+    });
+
+    function resetRecaptcha() {
+      try {
+        if (window.grecaptcha && window.recaptchaWidgetId !== null) {
+          grecaptcha.reset(window.recaptchaWidgetId);
+        } else if (window.recaptchaVerifier) {
+          window.recaptchaVerifier.render().then((widgetId) => {
+            window.recaptchaWidgetId = widgetId;
+            if (window.grecaptcha) grecaptcha.reset(widgetId);
+          });
+        }
+      } catch (e) {
+        console.warn("reCAPTCHA reset error:", e);
+      }
+    }
+
+    // Багцын эрх / админ эрх шалгах hook (өмнөх Supabase / subscriptions логиктой холбох хэсэг)
+    async function handleUserSession(user) {
       if (!user) {
-        isAdmin = false;
-        hasActiveSubscription = false;
-        authBtn.textContent = "Google-ээр нэвтрэх";
-        authBtn.onclick = loginWithGoogle;
-        adminBtn.style.display = "none";
-        subBadge.style.display = "none";
+        setStatus("Төлөв: Нэвтрээгүй байна.");
         return;
       }
 
-      authBtn.textContent = "Гарах";
-      authBtn.onclick = logout;
-      isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      adminBtn.style.display = isAdmin ? "inline-block" : "none";
+      const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const infoLines = [
+        `Төлөв: Нэвтэрсэн`,
+        `UID: ${user.uid}`,
+        user.email ? `Имэйл: ${user.email}` : null,
+        user.phoneNumber ? `Утас: ${user.phoneNumber}` : null,
+        `Эрх: ${isAdmin ? "ADMIN" : "Хэрэглэгч (Багц: 30/90/365 хоног шалгана)"}`
+      ].filter(Boolean);
 
-      await checkSubscriptionStatus();
+      setStatus(infoLines.join("\n"));
+
+      // Энд өөрийн Supabase `subscriptions` хүснэгтээс `user.uid` эсвэл `user.email`-ээр
+      // идэвхтэй багцыг (14,900₮ / 24,900₮ / 64,900₮) шалгах функцээ дуудаж болно.
     }
 
-    async function loginWithGoogle() {
-      trackEvent("login_attempt", { method: "google" });
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin + window.location.pathname
-        }
-      });
-      if (error) alert("Нэвтрэх үед алдаа гарлаа: " + error.message);
-    }
+    // 1. Google нэвтрэлт
+    document.getElementById("google-login-btn").addEventListener("click", async () => {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await auth.signInWithPopup(provider);
+        await handleUserSession(result.user);
+      } catch (error) {
+        setStatus(`Google нэвтрэлтийн алдаа: ${error.message}`);
+      }
+    });
 
-    async function logout() {
-      await sb.auth.signOut();
-    }
-
-    async function checkSubscriptionStatus() {
-      const subBadge = document.getElementById("subStatusBadge");
-      subBadge.style.display = "inline-block";
-
-      if (isAdmin) {
-        hasActiveSubscription = true;
-        subBadge.textContent = "Admin VIP";
-        subBadge.classList.remove("inactive");
+    // 2. Утас руу код илгээх (signInWithPhoneNumber)
+    document.getElementById("send-code-btn").addEventListener("click", async () => {
+      const phoneNumber = normalizePhoneNumber(phoneInput.value);
+      if (!phoneNumber) {
+        setStatus("Утасны дугаараа оруулна уу (жишээ нь +97688112233).");
         return;
       }
 
-      const { data, error } = await sb
-        .from("subscriptions")
-        .select("expires_at")
-        .eq("user_id", currentUser.id)
-        .gte("expires_at", new Date().toISOString())
-        .order("expires_at", { ascending: false })
-        .limit(1);
-
-      if (!error && data && data.length > 0) {
-        hasActiveSubscription = true;
-        const expDate = new Date(data[0].expires_at).toLocaleDateString("mn-MN");
-        subBadge.textContent = `Эрх хүчинтэй: ${expDate}`;
-        subBadge.classList.remove("inactive");
-      } else {
-        hasActiveSubscription = false;
-        subBadge.textContent = "Эрх идэвхжүүлэх";
-        subBadge.classList.add("inactive");
+      try {
+        setStatus("Баталгаажуулах код илгээж байна...");
+        const appVerifier = window.recaptchaVerifier;
+        const confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, appVerifier);
+        confirmationResultGlobal = confirmationResult;
+        setStatus(`Код илгээгдлээ (${phoneNumber}). 6 оронтой кодоо оруулна уу.`);
+      } catch (error) {
+        resetRecaptcha();
+        setStatus(`SMS/Код илгээхэд алдаа гарлаа: ${error.message}`);
       }
-    }
+    });
 
-    // ==========================================
-    // 4. КИНО ЖАГСААЛТ & UI RENDER
-    // ==========================================
-    async function loadMovies() {
-      const { data, error } = await sb
-        .from("movies")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.warn("Movies fetch fallback:", error.message);
-        allMovies = getSampleMovies();
-      } else {
-        allMovies = data && data.length ? data : getSampleMovies();
-      }
-
-      renderAllSections(allMovies);
-    }
-
-    function getSampleMovies() {
-      return [
-        {
-          id: "sample-1",
-          title: "Nomad Cyber 2099",
-          description: "Хиймэл оюун ухаан ба нүүдэлчдийн соёлын огтлолцол дээр өрнөх AI уран зөгнөлт кино.",
-          poster_url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80",
-          video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-          genre: "AI Sci-Fi",
-          views: 1420,
-          is_trending: true
-        },
-        {
-          id: "sample-2",
-          title: "Steppe Singularity",
-          description: "Тал нутгийн гүнд сэрсэн эртний код ба орчин үеийн AI судлаачдын түүх.",
-          poster_url: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80",
-          video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-          genre: "AI Thriller",
-          views: 980,
-          is_trending: true
-        }
-      ];
-    }
-
-    function renderAllSections(movies) {
-      if (!movies.length) return;
-
-      const hero = movies[0];
-      document.getElementById("heroBanner").style.backgroundImage = `url('${hero.poster_url}')`;
-      document.getElementById("heroTitle").textContent = hero.title;
-      document.getElementById("heroDesc").textContent = hero.description || "";
-      document.getElementById("heroWatchBtn").onclick = () => playMovie(hero);
-
-      const topViewed = [...movies].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
-      renderMovieList("topViewedRow", topViewed);
-
-      const trending = movies.filter(m => m.is_trending);
-      renderMovieList("trendingRow", trending.length ? trending : movies.slice(0, 8));
-
-      renderMovieList("allMoviesGrid", movies);
-    }
-
-    function renderMovieList(containerId, list) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-      list.forEach(movie => {
-        const card = document.createElement("div");
-        card.className = "movie-card";
-        card.innerHTML = `
-          ${movie.is_trending ? '<span class="badge-trending">TRENDING</span>' : ""}
-          <img src="${movie.poster_url}" alt="${movie.title}" loading="lazy" />
-          <div class="movie-info">
-            <div class="movie-title">${movie.title}</div>
-            <div class="movie-meta">
-              <span>${movie.genre || "AI Movie"}</span>
-              <span>👁 ${movie.views || 0}</span>
-            </div>
-          </div>
-        `;
-        card.onclick = () => playMovie(movie);
-        container.appendChild(card);
-      });
-    }
-
-    function handleSearch() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      if (!q) {
-        renderMovieList("allMoviesGrid", allMovies);
+    // 3. Код баталгаажуулах (confirmationResult.confirm + PhoneAuthProvider.credential жишээ)
+    document.getElementById("verify-code-btn").addEventListener("click", async () => {
+      const code = (otpInput.value || "").trim();
+      if (!code) {
+        setStatus("6 оронтой баталгаажуулах кодоо бичнэ үү.");
         return;
       }
-      const filtered = allMovies.filter(m =>
-        (m.title || "").toLowerCase().includes(q) ||
-        (m.genre || "").toLowerCase().includes(q)
-      );
-      renderMovieList("allMoviesGrid", filtered);
-    }
-
-    function resetFilters() {
-      document.getElementById("searchInput").value = "";
-      renderAllSections(allMovies);
-    }
-
-    // ==========================================
-    // 5. SUBSCRIPTION GATING & VIDEO PLAYER
-    // ==========================================
-    async function playMovie(movie) {
-      if (!currentUser) {
-        alert("Кино үзэхийн тулд эхлээд Google бүртгэлээрээ нэвтэрнэ үү.");
-        loginWithGoogle();
+      if (!confirmationResultGlobal) {
+        setStatus("Эхлээд 'Баталгаажуулах код илгээх' товчийг дарна уу.");
         return;
       }
 
-      if (!isAdmin && !hasActiveSubscription) {
-        openQPayModal();
-        return;
+      try {
+        // Үндсэн арга: confirmationResult.confirm(code)
+        const result = await confirmationResultGlobal.confirm(code);
+
+        // Хэрэв credential үүсгэж signInWithCredential ашиглах бол:
+        // const credential = firebase.auth.PhoneAuthProvider.credential(
+        //   confirmationResultGlobal.verificationId,
+        //   code
+        // );
+        // const result = await auth.signInWithCredential(credential);
+
+        await handleUserSession(result.user);
+      } catch (error) {
+        resetRecaptcha();
+        setStatus(`Код буруу эсвэл хугацаа дууссан байна: ${error.message}`);
       }
+    });
 
-      trackEvent("watch_movie", { movie_id: movie.id, title: movie.title });
-
-      if (movie.id && !String(movie.id).startsWith("sample-")) {
-        sb.from("movies")
-          .update({ views: (movie.views || 0) + 1 })
-          .eq("id", movie.id)
-          .then(() => {});
+    // 4. Гарах (signOut)
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      try {
+        await auth.signOut();
+        confirmationResultGlobal = null;
+        otpInput.value = "";
+        resetRecaptcha();
+        setStatus("Төлөв: Системээс гарлаа.");
+      } catch (error) {
+        setStatus(`Гарахад алдаа гарлаа: ${error.message}`);
       }
+    });
 
-      document.getElementById("playerTitle").textContent = movie.title;
-      document.getElementById("playerDesc").textContent = movie.description || "";
-      const container = document.getElementById("videoContainer");
-
-      if (movie.video_url.includes("youtube.com") || movie.video_url.includes("youtu.be") || movie.video_url.includes("embed")) {
-        container.innerHTML = `<iframe src="${movie.video_url}" allowfullscreen></iframe>`;
-      } else {
-        container.innerHTML = `<video src="${movie.video_url}" controls autoplay playsinline></video>`;
-      }
-
-      document.getElementById("playerModal").classList.add("open");
-    }
-
-    function closePlayer() {
-      document.getElementById("videoContainer").innerHTML = "";
-      closeModal("playerModal");
-    }
-
-    // ==========================================
-    // 6. QPAY ТӨЛБӨРИЙН ЛОГИК
-    // ==========================================
-    function openQPayModal() {
-      if (!currentUser) {
-        alert("Багц сонгохын тулд эхлээд Google-ээр нэвтэрнэ үү.");
-        loginWithGoogle();
-        return;
-      }
-      document.getElementById("qpayModal").classList.add("open");
-    }
-
-    async function createQPayInvoice(planCode, amount) {
-      trackEvent("begin_checkout", { plan: planCode, value: amount, currency: "MNT" });
-
-      const area = document.getElementById("qpayInvoiceArea");
-      const statusText = document.getElementById("qpayStatusText");
-      const qrImg = document.getElementById("qpayQrImage");
-      const bankLinks = document.getElementById("qpayBankLinks");
-
-      area.style.display = "block";
-      statusText.textContent = "Нэхэмжлэх үүсгэж байна...";
-      qrImg.style.display = "none";
-      bankLinks.innerHTML = "";
-
-      const { data, error } = await sb.functions.invoke("create-qpay-invoice", {
-        body: {
-          plan: planCode,
-          amount: amount,
-          user_id: currentUser.id
-        }
-      });
-
-      if (error || !data) {
-        statusText.textContent = "Нэхэмжлэх үүсгэхэд алдаа гарлаа: " + (error?.message || "Дахин оролдоно уу.");
-        return;
-      }
-
-      activeInvoiceId = data.invoice_id;
-      statusText.textContent = `${amount.toLocaleString()}₮ — QR код уншуулах эсвэл банкны апп сонгоно уу`;
-
-      if (data.qr_image) {
-        qrImg.src = data.qr_image.startsWith("data:")
-          ? data.qr_image
-          : `data:image/png;base64,${data.qr_image}`;
-        qrImg.style.display = "block";
-      }
-
-      if (Array.isArray(data.urls)) {
-        data.urls.forEach(bank => {
-          const a = document.createElement("a");
-          a.href = bank.link;
-          a.textContent = bank.name;
-          bankLinks.appendChild(a);
-        });
-      }
-
-      clearInterval(paymentPollTimer);
-      paymentPollTimer = setInterval(() => verifyQPayPayment(true), 5000);
-    }
-
-    async function manualCheckPayment() {
-      await verifyQPayPayment(false);
-    }
-
-    async function verifyQPayPayment(silent = false) {
-      if (!activeInvoiceId) return;
-
-      const { data, error } = await sb.functions.invoke("check-qpay-payment", {
-        body: {
-          invoice_id: activeInvoiceId,
-          user_id: currentUser.id
-        }
-      });
-
-      if (!error && data?.paid) {
-        clearInterval(paymentPollTimer);
-        trackEvent("purchase", { transaction_id: activeInvoiceId, currency: "MNT" });
-        alert("Төлбөр амжилттай баталгаажлаа! Таны эрх идэвхэжлээ.");
-        await checkSubscriptionStatus();
-        closeModal("qpayModal");
-      } else if (!silent) {
-        alert("Төлбөр хараахан баталгаажаагүй байна. Төлсний дараа дахин шалгана уу.");
-      }
-    }
-
-    // ==========================================
-    // 7. ADMIN PANEL (КИНО НЭМЭХ)
-    // ==========================================
-    function openAdminModal() {
-      if (!isAdmin) return;
-      document.getElementById("adminModal").classList.add("open");
-    }
-
-    async function handleAddMovie(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-
-      const payload = {
-        title: document.getElementById("mTitle").value.trim(),
-        description: document.getElementById("mDesc").value.trim(),
-        poster_url: document.getElementById("mPoster").value.trim(),
-        video_url: document.getElementById("mVideo").value.trim(),
-        genre: document.getElementById("mGenre").value.trim() || "AI Movie",
-        is_trending: document.getElementById("mTrending").checked,
-        views: 0
-      };
-
-      const { error } = await sb.from("movies").insert([payload]);
-      if (error) {
-        alert("Кино нэмэхэд алдаа гарлаа: " + error.message);
-        return;
-      }
-
-      alert("Кино амжилттай нэмэгдлээ!");
-      document.getElementById("addMovieForm").reset();
-      closeModal("adminModal");
-      await loadMovies();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-      if (id === "qpayModal") clearInterval(paymentPollTimer);
-    }
-
-    // HTML onclick функцүүдийг window дээр холбох (type="module" учир зайлшгүй)
-    window.loginWithGoogle = loginWithGoogle;
-    window.logout = logout;
-    window.handleSearch = handleSearch;
-    window.resetFilters = resetFilters;
-    window.openQPayModal = openQPayModal;
-    window.createQPayInvoice = createQPayInvoice;
-    window.manualCheckPayment = manualCheckPayment;
-    window.openAdminModal = openAdminModal;
-    window.handleAddMovie = handleAddMovie;
-    window.closeModal = closeModal;
-    window.closePlayer = closePlayer;
-
-    // Эхлүүлэх
-    initAuth();
-    loadMovies();
+    // Нэвтрэлтийн төлөв өөрчлөгдөх бүрд ажиллах listener
+    auth.onAuthStateChanged((user) => {
+      handleUserSession(user);
+    });
   </script>
 </body>
 </html>
