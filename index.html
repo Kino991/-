@@ -6,13 +6,15 @@
   <title>Кино үзэцгээе</title>
   <style>
     :root {
-      --bg: #09080f;
-      --surface: #14121d;
-      --surface-2: #1d1a29;
+      --bg: #08070d;
+      --surface: #13111c;
+      --surface-2: #1c1929;
       --text: #f5f4f8;
       --muted: #a6a1b8;
       --accent: #e11d48;
       --accent-hover: #be123c;
+      --admin: #f59e0b;
+      --ok: #10b981;
       --border: rgba(255, 255, 255, 0.08);
     }
 
@@ -27,27 +29,28 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 44px;
+      padding-bottom: 56px;
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(9, 8, 15, 0.9);
-      backdrop-filter: blur(12px);
+      z-index: 30;
+      background: rgba(8, 7, 13, 0.9);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
       font-weight: 800;
       letter-spacing: 0.4px;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       color: #fff;
     }
 
@@ -55,11 +58,11 @@
       color: var(--accent);
     }
 
-    .user-status-bar {
+    .nav-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -68,12 +71,23 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
+      font-size: 0.78rem;
     }
 
-    .badge.active {
+    .badge.ok {
       color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.35);
       background: rgba(16, 185, 129, 0.12);
+    }
+
+    .badge.admin {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
     }
 
     button {
@@ -87,29 +101,58 @@
     .btn-ghost {
       background: var(--surface-2);
       color: var(--text);
-      padding: 7px 11px;
-      font-size: 0.78rem;
+      padding: 8px 12px;
+      font-size: 0.8rem;
       border: 1px solid var(--border);
     }
 
     .btn-ghost:hover {
-      background: #272338;
+      background: #262236;
+    }
+
+    .btn-google {
+      background: #fff;
+      color: #111827;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+    }
+
+    .btn-admin {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-watch {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-watch:hover {
+      background: var(--accent-hover);
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 14px 16px;
+      padding: 16px;
     }
 
-    /* Дээд талын Тренд киноны гүйдэг баннер */
     .hero-carousel {
       position: relative;
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--surface);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       min-height: 360px;
       display: flex;
       align-items: flex-end;
@@ -120,7 +163,6 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      transition: transform 0.35s ease, opacity 0.25s ease;
     }
 
     .hero-overlay {
@@ -128,38 +170,37 @@
       inset: 0;
       background: linear-gradient(
         to top,
-        rgba(9, 8, 15, 0.96) 14%,
-        rgba(9, 8, 15, 0.55) 55%,
-        rgba(9, 8, 15, 0.2) 100%
+        rgba(8, 7, 13, 0.96) 14%,
+        rgba(8, 7, 13, 0.52) 55%,
+        rgba(8, 7, 13, 0.2) 100%
       );
     }
 
     .hero-content {
       position: relative;
       z-index: 2;
-      padding: 20px;
+      padding: 22px;
       width: 100%;
     }
 
     .hero-tags {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
     .pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 10px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .pill.trend {
-      background: rgba(225, 29, 72, 0.25);
-      border-color: rgba(225, 29, 72, 0.5);
+      background: rgba(225, 29, 72, 0.28);
+      border-color: rgba(225, 29, 72, 0.55);
       color: #fda4af;
     }
 
@@ -167,13 +208,12 @@
       font-size: 1.55rem;
       font-weight: 800;
       margin-bottom: 6px;
-      line-height: 1.2;
     }
 
     .hero-desc {
       font-size: 0.86rem;
       color: #d6d3e0;
-      max-width: 560px;
+      max-width: 580px;
       line-height: 1.45;
       margin-bottom: 14px;
     }
@@ -184,33 +224,6 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-    }
-
-    .hero-btns {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-watch {
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 16px;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-watch:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-detail {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      padding: 10px 14px;
-      font-size: 0.84rem;
-      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .hero-nav {
@@ -225,13 +238,11 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      font-size: 1rem;
     }
 
     .dots {
       display: flex;
       gap: 6px;
-      align-items: center;
     }
 
     .dot {
@@ -239,7 +250,6 @@
       height: 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.3);
-      border: none;
       padding: 0;
     }
 
@@ -248,10 +258,27 @@
       background: var(--accent);
     }
 
-    /* Ангиллууд */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
     .categories {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -260,26 +287,28 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-radius: 12px;
-      text-align: center;
       font-size: 0.85rem;
     }
 
     .cat-btn.active {
       background: rgba(225, 29, 72, 0.16);
       border-color: var(--accent);
-      color: #fff;
     }
 
-    .section-title {
-      font-size: 1rem;
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .movie-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
       gap: 14px;
     }
 
@@ -307,7 +336,6 @@
       border-radius: 8px;
       background: rgba(0, 0, 0, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f3f4f6;
     }
 
     .card-body {
@@ -342,17 +370,29 @@
       font-size: 0.84rem;
     }
 
-    .card-actions .btn-detail {
-      padding: 9px 11px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .btn-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 9px 10px;
+      font-size: 0.78rem;
     }
 
-    /* Modals */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -366,7 +406,9 @@
 
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -386,22 +428,42 @@
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      font-size: 1rem;
     }
 
-    .player-box {
-      background: #000;
+    video {
+      width: 100%;
       border-radius: 12px;
-      padding: 24px 16px;
-      text-align: center;
-      border: 1px solid var(--border);
+      background: #000;
+      max-height: 340px;
+    }
+
+    .field {
       margin-bottom: 12px;
     }
 
-    .player-box p {
+    .field label {
+      display: block;
+      font-size: 0.8rem;
       color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 8px;
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
     }
 
     .plan-list {
@@ -422,16 +484,6 @@
       gap: 10px;
     }
 
-    .plan-name {
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .plan-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
     .plan-price {
       font-weight: 700;
       color: #fda4af;
@@ -443,7 +495,7 @@
     .btn-buy {
       background: var(--accent);
       color: #fff;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 0.78rem;
     }
   </style>
@@ -451,135 +503,174 @@
 <body>
   <header>
     <div class="brand">КИНО <span>ҮЗЭЦГЭЭЕ</span></div>
-    <div class="user-status-bar">
-      <span id="accessBadge" class="badge">Эрхгүй</span>
-      <button id="toggleAccessBtn" class="btn-ghost" type="button">Эрх сэлгэх</button>
+    <div class="nav-right">
+      <span id="userBadge" class="badge">Нэвтрээгүй</span>
+      <span id="roleBadge" class="badge">Эрхгүй</span>
+      <button id="googleLoginBtn" class="btn-google" type="button">Google-ээр нэвтрэх</button>
+      <button id="logoutBtn" class="btn-ghost" type="button" style="display:none;">Гарах</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Дээрх тренд болж буй кинонуудын зураг гүйлгэх баннер -->
-    <section id="heroCarousel" class="hero-carousel" aria-label="Тренд кинонууд">
+    <section id="heroCarousel" class="hero-carousel">
       <div id="heroBg" class="hero-bg"></div>
       <div class="hero-overlay"></div>
       <div class="hero-content">
         <div class="hero-tags">
           <span class="pill trend">🔥 Тренд</span>
-          <span id="heroBadge" class="pill">AI кино</span>
+          <span id="heroBadge" class="pill"></span>
         </div>
         <h1 id="heroTitle" class="hero-title"></h1>
         <p id="heroDesc" class="hero-desc"></p>
         <div class="hero-actions">
-          <div class="hero-btns">
-            <button id="heroWatchBtn" class="btn-watch" type="button">▶ Одоо үзэх</button>
-            <button id="heroDetailBtn" class="btn-detail" type="button">ⓘ Дэлгэрэнгүй</button>
-          </div>
+          <button id="heroWatchBtn" class="btn-watch" type="button">▶ Одоо үзэх</button>
           <div class="hero-nav">
-            <button id="prevSlide" class="arrow-btn" type="button" aria-label="Өмнөх">‹</button>
+            <button id="prevSlide" class="arrow-btn" type="button">‹</button>
             <div id="heroDots" class="dots"></div>
-            <button id="nextSlide" class="arrow-btn" type="button" aria-label="Дараах">›</button>
+            <button id="nextSlide" class="arrow-btn" type="button">›</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Ангиллууд -->
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="Киноны нэрээр хайх..." />
+    </div>
+
     <div id="categoryBar" class="categories"></div>
 
-    <h2 id="listHeading" class="section-title">Бүх кино</h2>
+    <div class="section-head">
+      <h2 id="listHeading">Бүх кино</h2>
+      <button id="openAddMovieBtn" class="btn-admin" type="button" style="display:none;">+ Кино нэмэх</button>
+    </div>
+
     <div id="movieGrid" class="movie-grid"></div>
   </main>
 
-  <!-- Тоглуулагчийн Modal -->
   <div id="playerModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="playerTitle">Кино тоглуулагч</h3>
-        <button class="close-btn" data-close="playerModal">✕</button>
+        <h3 id="playerTitle">Тоглуулагч</h3>
+        <button class="close-btn" type="button" data-close="playerModal">✕</button>
       </div>
-      <div class="player-box">
-        <div style="font-weight:700; color:#6ee7b7;">▶ Шууд үзэж байна</div>
-        <p id="playerInfo">Танд үзэх эрх идэвхтэй байна.</p>
-      </div>
-      <button class="btn-ghost" style="width:100%;" data-close="playerModal">Хаах</button>
+      <video id="videoPlayer" controls playsinline></video>
+      <p id="playerNote" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></p>
     </div>
   </div>
 
-  <!-- Эрх авах Modal -->
   <div id="paywallModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
         <h3 id="paywallTitle">Үзэх эрх шаардлагатай</h3>
-        <button class="close-btn" data-close="paywallModal">✕</button>
+        <button class="close-btn" type="button" data-close="paywallModal">✕</button>
       </div>
       <p style="font-size:0.85rem; color:var(--muted); line-height:1.45;">
-        Энэ киног үзэхийн тулд багц эсвэл түрээс сонгоно уу.
+        Энэ киног үзэхийн тулд багц идэвхжүүлнэ үү.
       </p>
-
       <div class="plan-list">
         <div class="plan-item">
           <div>
-            <div class="plan-name">Зөвхөн энэ кино</div>
-            <div class="plan-sub">48 цагийн турш үзнэ</div>
-          </div>
-          <div>
-            <div class="plan-price">4,900₮</div>
-            <button class="btn-buy" onclick="grantAccessAndPlay('Зөвхөн энэ кино')">Авах</button>
-          </div>
-        </div>
-
-        <div class="plan-item">
-          <div>
-            <div class="plan-name">30 хоногийн багц</div>
-            <div class="plan-sub">Бүх кино, цуврал хязгааргүй</div>
+            <div style="font-weight:700;">30 хоногийн багц</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Бүх кино хязгааргүй</div>
           </div>
           <div>
             <div class="plan-price">15,900₮</div>
-            <button class="btn-buy" onclick="grantAccessAndPlay('30 хоногийн багц')">Авах</button>
+            <button class="btn-buy" type="button" onclick="activatePlan(30)">Идэвхжүүлэх</button>
           </div>
         </div>
-
         <div class="plan-item">
           <div>
-            <div class="plan-name">1 жилийн эрх</div>
-            <div class="plan-sub">Бүх кино, цуврал хязгааргүй</div>
+            <div style="font-weight:700;">1 жилийн эрх</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Бүх кино хязгааргүй</div>
           </div>
           <div>
             <div class="plan-price">65,900₮</div>
-            <button class="btn-buy" onclick="grantAccessAndPlay('1 жилийн эрх')">Авах</button>
+            <button class="btn-buy" type="button" onclick="activatePlan(365)">Идэвхжүүлэх</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    // Өөрийн киноны зургийн линкийг (URL эсвэл локал зураг) posterUrl дээр тавина.
-    // Доорх SVG gradient нь зураг орох хүртэлх өнгөлөг загвар юм.
-    function makePosterDataUrl(c1, c2, label) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${c1}"/>
-            <stop offset="100%" stop-color="${c2}"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="450" fill="url(#g)"/>
-        <circle cx="640" cy="110" r="130" fill="rgba(255,255,255,0.07)"/>
-        <text x="40" y="395" fill="rgba(255,255,255,0.22)" font-size="38" font-family="sans-serif" font-weight="800">${label}</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
+  <div id="addMovieModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Шинэ кино нэмэх</h3>
+        <button class="close-btn" type="button" data-close="addMovieModal">✕</button>
+      </div>
+      <form id="addMovieForm">
+        <div class="field">
+          <label for="mTitle">Киноны нэр</label>
+          <input id="mTitle" type="text" required />
+        </div>
+        <div class="field">
+          <label for="mCategory">Ангилал</label>
+          <select id="mCategory">
+            <option value="new">Шинээр нэмэгдсэн</option>
+            <option value="adventure">Адал явдалт</option>
+            <option value="horror">Аймшиг</option>
+            <option value="ai">AI кино</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mBadge">Тэмдэг</label>
+          <input id="mBadge" type="text" placeholder="Жишээ нь: Аймшиг • 2026" />
+        </div>
+        <div class="field">
+          <label for="mPoster">Постер зургийн URL</label>
+          <input id="mPoster" type="url" placeholder="https://..." required />
+        </div>
+        <div class="field">
+          <label for="mVideo">Видео файлын URL (.mp4 / stream)</label>
+          <input id="mVideo" type="url" placeholder="https://.../movie.mp4" required />
+        </div>
+        <div class="field">
+          <label for="mDesc">Тайлбар</label>
+          <textarea id="mDesc" rows="3" required></textarea>
+        </div>
+        <div class="checkbox-row">
+          <input id="mTrending" type="checkbox" />
+          <label for="mTrending">Тренд слайдад оруулах</label>
+        </div>
+        <button class="btn-watch" style="width:100%;" type="submit">Хадгалах</button>
+      </form>
+    </div>
+  </div>
 
-    const state = {
-      selectedCategory: "all",
-      heroIndex: 0,
-      pendingMovie: null,
-      user: {
-        hasSubscription: false,
-        rentedMovieIds: []
-      }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
+      authDomain: "kino-uzetsgeey.firebaseapp.com",
+      projectId: "kino-uzetsgeey",
+      storageBucket: "kino-uzetsgeey.firebasestorage.app",
+      messagingSenderId: "694453585520",
+      appId: "1:694453585520:web:e0315a750a294ec5a356b5",
+      measurementId: "G-5DGK5Y11Q1"
     };
+
+    const ADMIN_EMAILS = ["tt3776444@gmail.com"];
 
     const categories = [
       { id: "all", label: "Бүгд" },
@@ -589,146 +680,213 @@
       { id: "ai", label: "AI кино" }
     ];
 
-    const movies = [
-      {
-        id: "m1",
-        trending: true,
-        title: "Баялагийг би өөрөө бүтээнэ",
-        category: ["new", "ai"],
-        badge: "AI кино • Шинэ",
-        posterUrl: makePosterDataUrl("#4c1d95", "#be123c", "TRENDING #1"),
-        desc: "Гэнэтийн эргэлт, өрсөлдөөн дунд өөрийн замаа бүтээх түүх."
-      },
-      {
-        id: "m2",
-        trending: true,
-        title: "Намайг сонгосон сүнс",
-        category: ["new", "horror", "ai"],
-        badge: "2026 • AI кино",
-        posterUrl: makePosterDataUrl("#1e1b4b", "#0f766e", "TRENDING #2"),
-        desc: "Ослын дараах нууцлаг чадвар ба харанхуй ертөнцийн зааг."
-      },
-      {
-        id: "m3",
-        trending: true,
-        title: "Нууцлаг арал: Сүүлчийн дохио",
-        category: ["adventure"],
-        badge: "Адал явдалт",
-        posterUrl: makePosterDataUrl("#0f172a", "#9d174d", "TRENDING #3"),
-        desc: "Сураггүй болсон экспедицийн мөрөөр аюултай аялалд гарна."
-      },
-      {
-        id: "m4",
-        trending: false,
-        title: "Шөнө дундын хонгил",
-        category: ["horror", "new"],
-        badge: "Аймшиг • Шинэ",
-        posterUrl: makePosterDataUrl("#18181b", "#7f1d1d", "NEW"),
-        desc: "Хэн ч буцаж гараагүй метроны доод давхрын нууц."
+    const state = {
+      movies: [],
+      selectedCategory: "all",
+      searchQuery: "",
+      heroIndex: 0,
+      pendingMovie: null,
+      authUser: null,
+      userProfile: {
+        role: "user",
+        hasSubscription: false,
+        subscriptionExpiresAt: 0
       }
-    ];
+    };
 
-    const trendingMovies = movies.filter((m) => m.trending);
-
-    function canWatchMovie(movie) {
-      if (!movie) return false;
-      return (
-        state.user.hasSubscription ||
-        state.user.rentedMovieIds.includes(movie.id)
-      );
+    const app = initializeApp(firebaseConfig);
+    if (typeof window !== "undefined") {
+      try {
+        getAnalytics(app);
+      } catch (_) {}
     }
 
-    function handleWatchClick(movieId) {
-      const movie = movies.find((m) => m.id === movieId);
-      if (!movie) return;
-      state.pendingMovie = movie;
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-      if (canWatchMovie(movie)) {
+    const q = query(collection(db, "movies"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      state.movies = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderHero();
+      renderMovies();
+    }, (err) => {
+      console.error("Movies read error:", err);
+      renderMovies();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      state.authUser = user;
+      if (!user) {
+        state.userProfile = { role: "user", hasSubscription: false, subscriptionExpiresAt: 0 };
+        updateUserUI();
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      const shouldBeAdmin = ADMIN_EMAILS.includes(email);
+      const userRef = doc(db, "users", user.uid);
+
+      try {
+        const existing = await getDoc(userRef);
+        if (!existing.exists()) {
+          const initialProfile = {
+            email,
+            role: shouldBeAdmin ? "admin" : "user",
+            hasSubscription: shouldBeAdmin,
+            subscriptionExpiresAt: shouldBeAdmin ? Date.now() + 1000 * 60 * 60 * 24 * 3650 : 0
+          };
+          await setDoc(userRef, initialProfile);
+          state.userProfile = initialProfile;
+        } else {
+          const data = existing.data();
+          const role = shouldBeAdmin ? "admin" : (data.role || "user");
+          state.userProfile = {
+            role,
+            hasSubscription: Boolean(data.hasSubscription) || role === "admin",
+            subscriptionExpiresAt: Number(data.subscriptionExpiresAt || 0)
+          };
+        }
+      } catch (err) {
+        console.error("User profile sync error:", err);
+        state.userProfile = {
+          role: shouldBeAdmin ? "admin" : "user",
+          hasSubscription: shouldBeAdmin,
+          subscriptionExpiresAt: 0
+        };
+      }
+      updateUserUI();
+    });
+
+    function hasActiveAccess() {
+      if (!state.authUser) return false;
+      if (state.userProfile.role === "admin") return true;
+      if (!state.userProfile.hasSubscription) return false;
+      return !state.userProfile.subscriptionExpiresAt || state.userProfile.subscriptionExpiresAt > Date.now();
+    }
+
+    window.handleWatchMovie = function (movieId) {
+      const movie = state.movies.find((m) => m.id === movieId);
+      if (!movie) return;
+
+      if (!state.authUser) {
+        alert("Эхлээд Google-ээр нэвтэрнэ үү.");
+        return;
+      }
+
+      state.pendingMovie = movie;
+      if (hasActiveAccess()) {
         openPlayer(movie);
       } else {
-        openPaywall(movie);
+        openModal("paywallModal");
       }
-    }
+    };
+
+    window.activatePlan = async function (days) {
+      if (!state.authUser) return;
+      const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+      await setDoc(
+        doc(db, "users", state.authUser.uid),
+        { hasSubscription: true, subscriptionExpiresAt: expiresAt },
+        { merge: true }
+      );
+      state.userProfile.hasSubscription = true;
+      state.userProfile.subscriptionExpiresAt = expiresAt;
+      updateUserUI();
+      closeModal("paywallModal");
+      if (state.pendingMovie) openPlayer(state.pendingMovie);
+    };
+
+    window.deleteMovie = async function (movieId) {
+      if (state.userProfile.role !== "admin") return;
+      if (!confirm("Энэ киног устгах уу?")) return;
+      await deleteDoc(doc(db, "movies", movieId));
+    };
 
     function openPlayer(movie) {
       document.getElementById("playerTitle").textContent = movie.title;
-      document.getElementById("playerInfo").textContent =
-        `"${movie.title}" кино тоглож байна. (Эрх баталгаажсан)`;
-      document.getElementById("playerModal").classList.add("open");
+      const player = document.getElementById("videoPlayer");
+      player.src = movie.videoUrl || "";
+      document.getElementById("playerNote").textContent =
+        state.userProfile.role === "admin" ? "Admin эрхээр нээгдсэн." : "Эрх баталгаажсан.";
+      openModal("playerModal");
+      player.play().catch(() => {});
     }
 
-    function openPaywall(movie) {
-      document.getElementById("paywallTitle").textContent =
-        `"${movie.title}" — Эрх авч үзэх`;
-      document.getElementById("paywallModal").classList.add("open");
-    }
+    function updateUserUI() {
+      const userBadge = document.getElementById("userBadge");
+      const roleBadge = document.getElementById("roleBadge");
+      const loginBtn = document.getElementById("googleLoginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const addBtn = document.getElementById("openAddMovieBtn");
 
-    function grantAccessAndPlay(planLabel) {
-      state.user.hasSubscription = true;
-      updateUserBadge();
-      closeModal("paywallModal");
-
-      if (state.pendingMovie) {
-        openPlayer(state.pendingMovie);
-        document.getElementById("playerInfo").textContent =
-          `"${state.pendingMovie.title}" тоглож байна (${planLabel} идэвхжлээ).`;
+      if (state.authUser) {
+        userBadge.textContent = state.authUser.email;
+        userBadge.className = "badge ok";
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+      } else {
+        userBadge.textContent = "Нэвтрээгүй";
+        userBadge.className = "badge";
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
       }
-    }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+      if (state.userProfile.role === "admin") {
+        roleBadge.textContent = "ADMIN";
+        roleBadge.className = "badge admin";
+        addBtn.style.display = "inline-block";
+      } else {
+        roleBadge.textContent = hasActiveAccess() ? "Эрхтэй" : "Эрхгүй";
+        roleBadge.className = hasActiveAccess() ? "badge ok" : "badge";
+        addBtn.style.display = "none";
+      }
+      renderMovies();
     }
 
     function renderHero() {
-      const movie = trendingMovies[state.heroIndex];
-      if (!movie) return;
+      const trending = state.movies.filter((m) => m.trending);
+      const list = trending.length ? trending : state.movies;
+      if (!list.length) {
+        document.getElementById("heroBg").style.backgroundImage = "none";
+        document.getElementById("heroBadge").textContent = "Кино үзэцгээе";
+        document.getElementById("heroTitle").textContent = "Кино нэмэгдээгүй байна";
+        document.getElementById("heroDesc").textContent = "Admin эрхээр нэвтэрч шинэ кино нэмнэ үү.";
+        document.getElementById("heroDots").innerHTML = "";
+        return;
+      }
+      if (state.heroIndex >= list.length) state.heroIndex = 0;
+      const m = list[state.heroIndex];
+      document.getElementById("heroBg").style.backgroundImage = `url("${m.posterUrl || ""}")`;
+      document.getElementById("heroBadge").textContent = m.badge || "Кино";
+      document.getElementById("heroTitle").textContent = m.title;
+      document.getElementById("heroDesc").textContent = m.desc || "";
+      document.getElementById("heroWatchBtn").onclick = () => window.handleWatchMovie(m.id);
 
-      document.getElementById("heroBg").style.backgroundImage = `url("${movie.posterUrl}")`;
-      document.getElementById("heroBadge").textContent = movie.badge;
-      document.getElementById("heroTitle").textContent = movie.title;
-      document.getElementById("heroDesc").textContent = movie.desc;
-
-      document.getElementById("heroWatchBtn").onclick = () => handleWatchClick(movie.id);
-      document.getElementById("heroDetailBtn").onclick = () =>
-        alert(`${movie.title}\n\n${movie.desc}`);
-
-      const dotsEl = document.getElementById("heroDots");
-      dotsEl.innerHTML = "";
-      trendingMovies.forEach((_, idx) => {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = `dot ${idx === state.heroIndex ? "active" : ""}`;
-        dot.setAttribute("aria-label", `Слайд ${idx + 1}`);
-        dot.onclick = () => {
-          state.heroIndex = idx;
+      const dots = document.getElementById("heroDots");
+      dots.innerHTML = "";
+      list.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `dot ${i === state.heroIndex ? "active" : ""}`;
+        b.onclick = () => {
+          state.heroIndex = i;
           renderHero();
         };
-        dotsEl.appendChild(dot);
+        dots.appendChild(b);
       });
-    }
-
-    function nextHeroSlide() {
-      state.heroIndex = (state.heroIndex + 1) % trendingMovies.length;
-      renderHero();
-    }
-
-    function prevHeroSlide() {
-      state.heroIndex =
-        (state.heroIndex - 1 + trendingMovies.length) % trendingMovies.length;
-      renderHero();
     }
 
     function renderCategories() {
       const bar = document.getElementById("categoryBar");
       bar.innerHTML = "";
-
-      categories.forEach((cat) => {
+      categories.forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `cat-btn ${state.selectedCategory === cat.id ? "active" : ""}`;
-        btn.textContent = cat.label;
+        btn.className = `cat-btn ${state.selectedCategory === c.id ? "active" : ""}`;
+        btn.textContent = c.label;
         btn.onclick = () => {
-          state.selectedCategory = cat.id;
+          state.selectedCategory = c.id;
+          document.getElementById("listHeading").textContent = c.id === "all" ? "Бүх кино" : c.label;
           renderCategories();
           renderMovies();
         };
@@ -738,30 +896,36 @@
 
     function renderMovies() {
       const grid = document.getElementById("movieGrid");
-      const heading = document.getElementById("listHeading");
-      const activeCat = categories.find((c) => c.id === state.selectedCategory);
-      heading.textContent = activeCat ? activeCat.label : "Кинонууд";
+      const qVal = state.searchQuery.trim().toLowerCase();
+      const isAdmin = state.userProfile.role === "admin";
 
-      const filtered =
-        state.selectedCategory === "all"
-          ? movies
-          : movies.filter((m) => m.category.includes(state.selectedCategory));
+      const filtered = state.movies.filter((m) => {
+        const catOk =
+          state.selectedCategory === "all" ||
+          (Array.isArray(m.category) && m.category.includes(state.selectedCategory));
+        const searchOk = !qVal || (m.title || "").toLowerCase().includes(qVal);
+        return catOk && searchOk;
+      });
 
       grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">Одоогоор харуулах кино олдсонгүй.</div>`;
+        return;
+      }
 
-      filtered.forEach((movie) => {
+      filtered.forEach((m) => {
         const card = document.createElement("article");
         card.className = "movie-card";
         card.innerHTML = `
-          <div class="poster" style="background-image:url('${movie.posterUrl}')">
-            <span class="tag">${movie.badge}</span>
+          <div class="poster" style="background-image:url('${m.posterUrl || ""}')">
+            <span class="tag">${m.badge || "Кино"}</span>
           </div>
           <div class="card-body">
-            <div class="movie-title">${movie.title}</div>
-            <p class="movie-desc">${movie.desc}</p>
+            <div class="movie-title">${m.title}</div>
+            <p class="movie-desc">${m.desc || ""}</p>
             <div class="card-actions">
-              <button class="btn-watch" type="button" onclick="handleWatchClick('${movie.id}')">▶ Одоо үзэх</button>
-              <button class="btn-detail" type="button" onclick="alert('${movie.title}\\n\\n${movie.desc}')">i</button>
+              <button class="btn-watch" type="button" onclick="handleWatchMovie('${m.id}')">▶ Одоо үзэх</button>
+              ${isAdmin ? `<button class="btn-del" type="button" onclick="deleteMovie('${m.id}')">Устгах</button>` : ""}
             </div>
           </div>
         `;
@@ -769,44 +933,91 @@
       });
     }
 
-    function updateUserBadge() {
-      const badge = document.getElementById("accessBadge");
-      if (state.user.hasSubscription) {
-        badge.textContent = "Эрхтэй (Идэвхтэй)";
-        badge.classList.add("active");
-      } else {
-        badge.textContent = "Эрхгүй";
-        badge.classList.remove("active");
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "playerModal") {
+        const p = document.getElementById("videoPlayer");
+        p.pause();
+        p.src = "";
       }
     }
 
-    document.getElementById("nextSlide").addEventListener("click", nextHeroSlide);
-    document.getElementById("prevSlide").addEventListener("click", prevHeroSlide);
-
-    // Автоматаар хэдхэн секунд тутам тренд зургийг гүйлгэнэ
-    setInterval(nextHeroSlide, 4500);
-
-    document.getElementById("toggleAccessBtn").addEventListener("click", () => {
-      state.user.hasSubscription = !state.user.hasSubscription;
-      if (!state.user.hasSubscription) {
-        state.user.rentedMovieIds = [];
+    document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        alert("Нэвтрэхэд алдаа гарлаа: " + (err.message || err.code));
       }
-      updateUserBadge();
     });
 
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
     });
 
-    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.classList.remove("open");
-      });
+    document.getElementById("openAddMovieBtn").addEventListener("click", () => openModal("addMovieModal"));
+
+    document.getElementById("addMovieForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.userProfile.role !== "admin") return;
+
+      const title = document.getElementById("mTitle").value.trim();
+      const cat = document.getElementById("mCategory").value;
+      const badge = document.getElementById("mBadge").value.trim() || "Шинэ";
+      const posterUrl = document.getElementById("mPoster").value.trim();
+      const videoUrl = document.getElementById("mVideo").value.trim();
+      const desc = document.getElementById("mDesc").value.trim();
+      const trending = document.getElementById("mTrending").checked;
+
+      try {
+        await addDoc(collection(db, "movies"), {
+          title,
+          category: cat === "new" ? ["new"] : ["new", cat],
+          badge,
+          posterUrl,
+          videoUrl,
+          desc,
+          trending,
+          createdAt: Date.now()
+        });
+
+        e.target.reset();
+        closeModal("addMovieModal");
+      } catch (err) {
+        alert("Кино нэмэхэд алдаа гарлаа: " + (err.message || err.code));
+      }
     });
 
-    updateUserBadge();
-    renderHero();
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderMovies();
+    });
+
+    document.getElementById("nextSlide").addEventListener("click", () => {
+      const list = state.movies.filter((m) => m.trending);
+      if (list.length) {
+        state.heroIndex = (state.heroIndex + 1) % list.length;
+        renderHero();
+      }
+    });
+
+    document.getElementById("prevSlide").addEventListener("click", () => {
+      const list = state.movies.filter((m) => m.trending);
+      if (list.length) {
+        state.heroIndex = (state.heroIndex - 1 + list.length) % list.length;
+        renderHero();
+      }
+    });
+
+    document.querySelectorAll("[data-close]").forEach((b) => {
+      b.addEventListener("click", () => closeModal(b.dataset.close));
+    });
+
     renderCategories();
+    renderHero();
     renderMovies();
   </script>
 </body>
