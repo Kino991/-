@@ -140,6 +140,25 @@
       background: var(--accent-hover);
     }
 
+    .btn-list {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-list.saved {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
     .container {
       max-width: 1040px;
       margin: 0 auto;
@@ -322,15 +341,32 @@
     }
 
     .poster {
-      height: 155px;
+      position: relative;
+      height: 160px;
       background-size: cover;
-      background-position: center;
+      background-position: center top;
       display: flex;
       align-items: flex-end;
       padding: 10px;
+      cursor: pointer;
+    }
+
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(8, 7, 13, 0.85) 0%,
+        rgba(8, 7, 13, 0.12) 60%,
+        transparent 100%
+      );
+      pointer-events: none;
     }
 
     .tag {
+      position: relative;
+      z-index: 1;
       font-size: 0.72rem;
       padding: 4px 8px;
       border-radius: 8px;
@@ -349,6 +385,7 @@
     .movie-title {
       font-size: 0.98rem;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .movie-desc {
@@ -392,7 +429,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -413,6 +451,124 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
+    }
+
+    /* Зураг шиг Preview Card загвар */
+    .preview-modal {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #14111d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .preview-banner {
+      position: relative;
+      height: 175px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .preview-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(20, 17, 29, 0.25),
+        rgba(20, 17, 29, 0.96)
+      );
+    }
+
+    .preview-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 4;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.9rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .preview-body {
+      position: relative;
+      z-index: 2;
+      padding: 0 18px 20px;
+      margin-top: -54px;
+    }
+
+    .preview-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .preview-thumb {
+      width: 104px;
+      height: 142px;
+      border-radius: 14px;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .preview-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .preview-title {
+      font-size: 1.45rem;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e8e6f0;
+    }
+
+    .preview-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-actions .btn-watch {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      border-radius: 12px;
     }
 
     .modal-head {
@@ -465,6 +621,12 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.88rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .checkbox-row {
@@ -556,6 +718,28 @@
     <div id="movieGrid" class="movie-grid"></div>
   </main>
 
+  <!-- Зураг шиг Preview Card Modal -->
+  <div id="previewModal" class="modal-backdrop">
+    <div class="preview-modal">
+      <div id="previewBanner" class="preview-banner"></div>
+      <button class="preview-close" type="button" data-close="previewModal">✕</button>
+      <div class="preview-body">
+        <div class="preview-top">
+          <div id="previewThumb" class="preview-thumb"></div>
+          <div class="preview-info">
+            <h3 id="previewTitle" class="preview-title"></h3>
+            <div id="previewMeta" class="preview-meta"></div>
+          </div>
+        </div>
+        <p id="previewDesc" class="preview-desc"></p>
+        <div class="preview-actions">
+          <button id="previewWatchBtn" class="btn-watch" type="button">▶ Одоо үзэх</button>
+          <button id="previewListBtn" class="btn-list" type="button">☆ Миний жагсаалтад</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="playerModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -611,6 +795,16 @@
         <div class="field">
           <label for="mTitle">Киноны нэр</label>
           <input id="mTitle" type="text" required />
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="mDuration">Үргэлжлэх хугацаа</label>
+            <input id="mDuration" type="text" placeholder="1 цаг 35 мин" />
+          </div>
+          <div class="field">
+            <label for="mCountry">Улс / Төрөл</label>
+            <input id="mCountry" type="text" placeholder="Хятад" />
+          </div>
         </div>
         <div class="field">
           <label for="mCategory">Ангилал</label>
@@ -685,6 +879,7 @@
     };
 
     const ADMIN_EMAILS = ["tt3776444@gmail.com"];
+    const WATCHLIST_KEY = "kino_uzetsgeey_watchlist_v1";
 
     const categories = [
       { id: "all", label: "Бүгд" },
@@ -696,9 +891,11 @@
 
     const state = {
       movies: [],
+      watchlist: JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]"),
       selectedCategory: "all",
       searchQuery: "",
       heroIndex: 0,
+      previewMovieId: null,
       pendingMovie: null,
       authUser: null,
       userProfile: {
@@ -717,6 +914,10 @@
 
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    function saveWatchlist() {
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(state.watchlist));
+    }
 
     function getStreamableEmbedUrl(rawUrl) {
       if (!rawUrl) return null;
@@ -791,6 +992,57 @@
       if (state.userProfile.role === "admin") return true;
       if (!state.userProfile.hasSubscription) return false;
       return !state.userProfile.subscriptionExpiresAt || state.userProfile.subscriptionExpiresAt > Date.now();
+    }
+
+    window.openPreviewCard = function (movieId) {
+      const movie = state.movies.find((m) => m.id === movieId);
+      if (!movie) return;
+
+      state.previewMovieId = movie.id;
+      const poster = movie.posterUrl || "";
+      document.getElementById("previewBanner").style.backgroundImage = poster ? `url("${poster}")` : "none";
+      document.getElementById("previewThumb").style.backgroundImage = poster ? `url("${poster}")` : "none";
+      document.getElementById("previewTitle").textContent = movie.title || "Кино";
+      document.getElementById("previewDesc").textContent = movie.desc || "";
+
+      const metaEl = document.getElementById("previewMeta");
+      metaEl.innerHTML = "";
+      const chips = [movie.duration, movie.country].filter(Boolean);
+      if (!chips.length && movie.badge) chips.push(movie.badge);
+      chips.forEach((txt) => {
+        const span = document.createElement("span");
+        span.className = "meta-chip";
+        span.textContent = txt;
+        metaEl.appendChild(span);
+      });
+
+      updateWatchlistButton(movie.id);
+      document.getElementById("previewWatchBtn").onclick = () => {
+        closeModal("previewModal");
+        window.handleWatchMovie(movie.id);
+      };
+      document.getElementById("previewListBtn").onclick = () => {
+        toggleWatchlist(movie.id);
+      };
+
+      openModal("previewModal");
+    };
+
+    function updateWatchlistButton(movieId) {
+      const btn = document.getElementById("previewListBtn");
+      const isSaved = state.watchlist.includes(movieId);
+      btn.className = `btn-list ${isSaved ? "saved" : ""}`;
+      btn.textContent = isSaved ? "★ Миний жагсаалтад хадгалсан" : "☆ Миний жагсаалтад";
+    }
+
+    function toggleWatchlist(movieId) {
+      if (state.watchlist.includes(movieId)) {
+        state.watchlist = state.watchlist.filter((id) => id !== movieId);
+      } else {
+        state.watchlist.push(movieId);
+      }
+      saveWatchlist();
+      updateWatchlistButton(movieId);
     }
 
     window.handleWatchMovie = function (movieId) {
@@ -906,7 +1158,7 @@
       document.getElementById("heroBadge").textContent = m.badge || "Кино";
       document.getElementById("heroTitle").textContent = m.title;
       document.getElementById("heroDesc").textContent = m.desc || "";
-      document.getElementById("heroWatchBtn").onclick = () => window.handleWatchMovie(m.id);
+      document.getElementById("heroWatchBtn").onclick = () => window.openPreviewCard(m.id);
 
       const dots = document.getElementById("heroDots");
       dots.innerHTML = "";
@@ -963,14 +1215,14 @@
         const card = document.createElement("article");
         card.className = "movie-card";
         card.innerHTML = `
-          <div class="poster" style="background-image:url('${m.posterUrl || ""}')">
+          <div class="poster" style="background-image:url('${m.posterUrl || ""}')" onclick="openPreviewCard('${m.id}')">
             <span class="tag">${m.badge || "Кино"}</span>
           </div>
           <div class="card-body">
-            <div class="movie-title">${m.title}</div>
+            <div class="movie-title" onclick="openPreviewCard('${m.id}')">${m.title}</div>
             <p class="movie-desc">${m.desc || ""}</p>
             <div class="card-actions">
-              <button class="btn-watch" type="button" onclick="handleWatchMovie('${m.id}')">▶ Одоо үзэх</button>
+              <button class="btn-watch" type="button" onclick="openPreviewCard('${m.id}')">▶ Одоо үзэх</button>
               ${isAdmin ? `<button class="btn-del" type="button" onclick="deleteMovie('${m.id}')">Устгах</button>` : ""}
             </div>
           </div>
@@ -1009,6 +1261,8 @@
       if (state.userProfile.role !== "admin") return;
 
       const title = document.getElementById("mTitle").value.trim();
+      const duration = document.getElementById("mDuration").value.trim();
+      const country = document.getElementById("mCountry").value.trim();
       const cat = document.getElementById("mCategory").value;
       const badge = document.getElementById("mBadge").value.trim() || "Шинэ";
       const posterUrl = document.getElementById("mPoster").value.trim();
@@ -1019,6 +1273,8 @@
       try {
         await addDoc(collection(db, "movies"), {
           title,
+          duration,
+          country,
           category: cat === "new" ? ["new"] : ["new", cat],
           badge,
           posterUrl,
