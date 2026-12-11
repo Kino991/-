@@ -85,6 +85,7 @@
       font-size: 13px;
       line-height: 1.5;
       white-space: pre-line;
+      word-break: break-word;
     }
     .badge {
       display: inline-block;
@@ -97,9 +98,10 @@
     }
   </style>
 
-  <!-- Firebase Compat SDK (таны өгсөн firebase.auth() жишээнүүдтэй нийцтэй) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 </head>
 <body>
   <div class="card">
@@ -118,7 +120,7 @@
     <input
       id="phone-input"
       type="tel"
-      placeholder="+97688112233 эсвэл туршилтын дугаар"
+      placeholder="+97696921007 эсвэл 96921007"
     />
     <div id="recaptcha-container" style="margin-top: 10px;"></div>
     <button id="send-code-btn" class="btn" type="button">
@@ -146,14 +148,14 @@
   </div>
 
   <script>
-    // Өөрийн Firebase төслийн тохиргоог энд оруулна
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
+      authDomain: "kino-uzetsgeey.firebaseapp.com",
+      projectId: "kino-uzetsgeey",
+      storageBucket: "kino-uzetsgeey.firebasestorage.app",
+      messagingSenderId: "694453585520",
+      appId: "1:694453585520:web:e0315a750a294ec5a356b5",
+      measurementId: "G-5DGK5Y11Q1"
     };
 
     if (!firebase.apps.length) {
@@ -161,13 +163,20 @@
     }
 
     const auth = firebase.auth();
+    if (typeof firebase.analytics === "function") {
+      try {
+        firebase.analytics();
+      } catch (e) {
+        console.warn("Analytics init skipped:", e);
+      }
+    }
+
     const ADMIN_EMAIL = "tt3776444@gmail.com";
 
-    // Хэлний тохиргоо (хүсвэл 'mn', 'en', 'it' болгож болно эсвэл useDeviceLanguage())
     auth.languageCode = "mn";
     // auth.useDeviceLanguage();
 
-    // Туршилтын үед бодит SMS илгээхгүйгээр шалгах бол true болгоно;
+    // Туршилтын үед бодит SMS явуулахгүйгээр шалгах бол true болгоно;
     // жинхэнэ SMS ашиглах үед false болгоорой.
     auth.settings.appVerificationDisabledForTesting = false;
 
@@ -183,18 +192,17 @@
     }
 
     function normalizePhoneNumber(raw) {
-      const cleaned = (raw || "").trim().replace(/\s+/g, "");
+      const cleaned = (raw || "").trim().replace(/[\s\-()]/g, "");
       if (!cleaned) return "";
       if (cleaned.startsWith("+")) return cleaned;
-      // 8 оронтой монгол дугаар бичсэн бол +976 залгана
+      if (/^976\d{8}$/.test(cleaned)) return `+${cleaned}`;
       if (/^\d{8}$/.test(cleaned)) return `+976${cleaned}`;
       return cleaned;
     }
 
-    // reCAPTCHA verifier үүсгэх
     window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
       size: "normal",
-      callback: (response) => {
+      callback: () => {
         setStatus("reCAPTCHA амжилттай баталгаажлаа. Код илгээхэд бэлэн.");
       },
       "expired-callback": () => {
@@ -222,7 +230,6 @@
       }
     }
 
-    // Багцын эрх / админ эрх шалгах hook (өмнөх Supabase / subscriptions логиктой холбох хэсэг)
     async function handleUserSession(user) {
       if (!user) {
         setStatus("Төлөв: Нэвтрээгүй байна.");
@@ -231,7 +238,7 @@
 
       const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const infoLines = [
-        `Төлөв: Нэвтэрсэн`,
+        "Төлөв: Нэвтэрсэн",
         `UID: ${user.uid}`,
         user.email ? `Имэйл: ${user.email}` : null,
         user.phoneNumber ? `Утас: ${user.phoneNumber}` : null,
@@ -239,12 +246,8 @@
       ].filter(Boolean);
 
       setStatus(infoLines.join("\n"));
-
-      // Энд өөрийн Supabase `subscriptions` хүснэгтээс `user.uid` эсвэл `user.email`-ээр
-      // идэвхтэй багцыг (14,900₮ / 24,900₮ / 64,900₮) шалгах функцээ дуудаж болно.
     }
 
-    // 1. Google нэвтрэлт
     document.getElementById("google-login-btn").addEventListener("click", async () => {
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
@@ -255,16 +258,15 @@
       }
     });
 
-    // 2. Утас руу код илгээх (signInWithPhoneNumber)
     document.getElementById("send-code-btn").addEventListener("click", async () => {
       const phoneNumber = normalizePhoneNumber(phoneInput.value);
       if (!phoneNumber) {
-        setStatus("Утасны дугаараа оруулна уу (жишээ нь +97688112233).");
+        setStatus("Утасны дугаараа оруулна уу (жишээ нь +97696921007).");
         return;
       }
 
       try {
-        setStatus("Баталгаажуулах код илгээж байна...");
+        setStatus(`Баталгаажуулах код илгээж байна (${phoneNumber})...`);
         const appVerifier = window.recaptchaVerifier;
         const confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, appVerifier);
         confirmationResultGlobal = confirmationResult;
@@ -275,7 +277,6 @@
       }
     });
 
-    // 3. Код баталгаажуулах (confirmationResult.confirm + PhoneAuthProvider.credential жишээ)
     document.getElementById("verify-code-btn").addEventListener("click", async () => {
       const code = (otpInput.value || "").trim();
       if (!code) {
@@ -288,16 +289,7 @@
       }
 
       try {
-        // Үндсэн арга: confirmationResult.confirm(code)
         const result = await confirmationResultGlobal.confirm(code);
-
-        // Хэрэв credential үүсгэж signInWithCredential ашиглах бол:
-        // const credential = firebase.auth.PhoneAuthProvider.credential(
-        //   confirmationResultGlobal.verificationId,
-        //   code
-        // );
-        // const result = await auth.signInWithCredential(credential);
-
         await handleUserSession(result.user);
       } catch (error) {
         resetRecaptcha();
@@ -305,7 +297,6 @@
       }
     });
 
-    // 4. Гарах (signOut)
     document.getElementById("logout-btn").addEventListener("click", async () => {
       try {
         await auth.signOut();
@@ -318,7 +309,6 @@
       }
     });
 
-    // Нэвтрэлтийн төлөв өөрчлөгдөх бүрд ажиллах listener
     auth.onAuthStateChanged((user) => {
       handleUserSession(user);
     });
