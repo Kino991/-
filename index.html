@@ -27,7 +27,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
     header {
@@ -46,8 +46,8 @@
 
     .brand {
       font-weight: 800;
-      letter-spacing: 0.5px;
-      font-size: 1.1rem;
+      letter-spacing: 0.4px;
+      font-size: 1.05rem;
       color: #fff;
     }
 
@@ -99,9 +99,156 @@
     .container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px;
     }
 
+    /* Дээд талын Тренд киноны гүйдэг баннер */
+    .hero-carousel {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 16px;
+      min-height: 360px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(9, 8, 15, 0.96) 14%,
+        rgba(9, 8, 15, 0.55) 55%,
+        rgba(9, 8, 15, 0.2) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+      width: 100%;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .pill.trend {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: rgba(225, 29, 72, 0.5);
+      color: #fda4af;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .hero-desc {
+      font-size: 0.86rem;
+      color: #d6d3e0;
+      max-width: 560px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-watch {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-watch:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-detail {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      padding: 0;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    /* Ангиллууд */
     .categories {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
@@ -128,7 +275,6 @@
     .section-title {
       font-size: 1rem;
       margin-bottom: 12px;
-      color: var(--text);
     }
 
     .movie-grid {
@@ -148,18 +294,19 @@
 
     .poster {
       height: 155px;
-      background: linear-gradient(135deg, #2a1328, #12152b);
+      background-size: cover;
+      background-position: center;
       display: flex;
       align-items: flex-end;
-      padding: 12px;
+      padding: 10px;
     }
 
     .tag {
       font-size: 0.72rem;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f3f4f6;
     }
 
@@ -189,26 +336,19 @@
       margin-top: 6px;
     }
 
-    .btn-watch {
+    .card-actions .btn-watch {
       flex: 1;
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 12px;
-      font-size: 0.86rem;
+      padding: 9px 10px;
+      font-size: 0.84rem;
     }
 
-    .btn-watch:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-detail {
+    .card-actions .btn-detail {
+      padding: 9px 11px;
       background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 10px;
-      font-size: 0.82rem;
       border: 1px solid var(--border);
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -231,7 +371,6 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
 
     .modal-head {
@@ -319,12 +458,39 @@
   </header>
 
   <main class="container">
+    <!-- Дээрх тренд болж буй кинонуудын зураг гүйлгэх баннер -->
+    <section id="heroCarousel" class="hero-carousel" aria-label="Тренд кинонууд">
+      <div id="heroBg" class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-tags">
+          <span class="pill trend">🔥 Тренд</span>
+          <span id="heroBadge" class="pill">AI кино</span>
+        </div>
+        <h1 id="heroTitle" class="hero-title"></h1>
+        <p id="heroDesc" class="hero-desc"></p>
+        <div class="hero-actions">
+          <div class="hero-btns">
+            <button id="heroWatchBtn" class="btn-watch" type="button">▶ Одоо үзэх</button>
+            <button id="heroDetailBtn" class="btn-detail" type="button">ⓘ Дэлгэрэнгүй</button>
+          </div>
+          <div class="hero-nav">
+            <button id="prevSlide" class="arrow-btn" type="button" aria-label="Өмнөх">‹</button>
+            <div id="heroDots" class="dots"></div>
+            <button id="nextSlide" class="arrow-btn" type="button" aria-label="Дараах">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ангиллууд -->
     <div id="categoryBar" class="categories"></div>
 
     <h2 id="listHeading" class="section-title">Бүх кино</h2>
     <div id="movieGrid" class="movie-grid"></div>
   </main>
 
+  <!-- Тоглуулагчийн Modal -->
   <div id="playerModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -339,6 +505,7 @@
     </div>
   </div>
 
+  <!-- Эрх авах Modal -->
   <div id="paywallModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -387,8 +554,26 @@
   </div>
 
   <script>
+    // Өөрийн киноны зургийн линкийг (URL эсвэл локал зураг) posterUrl дээр тавина.
+    // Доорх SVG gradient нь зураг орох хүртэлх өнгөлөг загвар юм.
+    function makePosterDataUrl(c1, c2, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        <circle cx="640" cy="110" r="130" fill="rgba(255,255,255,0.07)"/>
+        <text x="40" y="395" fill="rgba(255,255,255,0.22)" font-size="38" font-family="sans-serif" font-weight="800">${label}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
     const state = {
       selectedCategory: "all",
+      heroIndex: 0,
       pendingMovie: null,
       user: {
         hasSubscription: false,
@@ -407,33 +592,43 @@
     const movies = [
       {
         id: "m1",
+        trending: true,
         title: "Баялагийг би өөрөө бүтээнэ",
         category: ["new", "ai"],
         badge: "AI кино • Шинэ",
+        posterUrl: makePosterDataUrl("#4c1d95", "#be123c", "TRENDING #1"),
         desc: "Гэнэтийн эргэлт, өрсөлдөөн дунд өөрийн замаа бүтээх түүх."
       },
       {
         id: "m2",
+        trending: true,
         title: "Намайг сонгосон сүнс",
         category: ["new", "horror", "ai"],
-        badge: "Аймшиг • 2026",
+        badge: "2026 • AI кино",
+        posterUrl: makePosterDataUrl("#1e1b4b", "#0f766e", "TRENDING #2"),
         desc: "Ослын дараах нууцлаг чадвар ба харанхуй ертөнцийн зааг."
       },
       {
         id: "m3",
+        trending: true,
         title: "Нууцлаг арал: Сүүлчийн дохио",
         category: ["adventure"],
         badge: "Адал явдалт",
+        posterUrl: makePosterDataUrl("#0f172a", "#9d174d", "TRENDING #3"),
         desc: "Сураггүй болсон экспедицийн мөрөөр аюултай аялалд гарна."
       },
       {
         id: "m4",
+        trending: false,
         title: "Шөнө дундын хонгил",
         category: ["horror", "new"],
         badge: "Аймшиг • Шинэ",
+        posterUrl: makePosterDataUrl("#18181b", "#7f1d1d", "NEW"),
         desc: "Хэн ч буцаж гараагүй метроны доод давхрын нууц."
       }
     ];
+
+    const trendingMovies = movies.filter((m) => m.trending);
 
     function canWatchMovie(movie) {
       if (!movie) return false;
@@ -446,7 +641,6 @@
     function handleWatchClick(movieId) {
       const movie = movies.find((m) => m.id === movieId);
       if (!movie) return;
-
       state.pendingMovie = movie;
 
       if (canWatchMovie(movie)) {
@@ -485,12 +679,52 @@
       document.getElementById(id).classList.remove("open");
     }
 
+    function renderHero() {
+      const movie = trendingMovies[state.heroIndex];
+      if (!movie) return;
+
+      document.getElementById("heroBg").style.backgroundImage = `url("${movie.posterUrl}")`;
+      document.getElementById("heroBadge").textContent = movie.badge;
+      document.getElementById("heroTitle").textContent = movie.title;
+      document.getElementById("heroDesc").textContent = movie.desc;
+
+      document.getElementById("heroWatchBtn").onclick = () => handleWatchClick(movie.id);
+      document.getElementById("heroDetailBtn").onclick = () =>
+        alert(`${movie.title}\n\n${movie.desc}`);
+
+      const dotsEl = document.getElementById("heroDots");
+      dotsEl.innerHTML = "";
+      trendingMovies.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = `dot ${idx === state.heroIndex ? "active" : ""}`;
+        dot.setAttribute("aria-label", `Слайд ${idx + 1}`);
+        dot.onclick = () => {
+          state.heroIndex = idx;
+          renderHero();
+        };
+        dotsEl.appendChild(dot);
+      });
+    }
+
+    function nextHeroSlide() {
+      state.heroIndex = (state.heroIndex + 1) % trendingMovies.length;
+      renderHero();
+    }
+
+    function prevHeroSlide() {
+      state.heroIndex =
+        (state.heroIndex - 1 + trendingMovies.length) % trendingMovies.length;
+      renderHero();
+    }
+
     function renderCategories() {
       const bar = document.getElementById("categoryBar");
       bar.innerHTML = "";
 
       categories.forEach((cat) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = `cat-btn ${state.selectedCategory === cat.id ? "active" : ""}`;
         btn.textContent = cat.label;
         btn.onclick = () => {
@@ -519,15 +753,15 @@
         const card = document.createElement("article");
         card.className = "movie-card";
         card.innerHTML = `
-          <div class="poster">
+          <div class="poster" style="background-image:url('${movie.posterUrl}')">
             <span class="tag">${movie.badge}</span>
           </div>
           <div class="card-body">
             <div class="movie-title">${movie.title}</div>
             <p class="movie-desc">${movie.desc}</p>
             <div class="card-actions">
-              <button class="btn-watch" onclick="handleWatchClick('${movie.id}')">▶ Одоо үзэх</button>
-              <button class="btn-detail" onclick="alert('${movie.title}\\n\\n${movie.desc}')">i</button>
+              <button class="btn-watch" type="button" onclick="handleWatchClick('${movie.id}')">▶ Одоо үзэх</button>
+              <button class="btn-detail" type="button" onclick="alert('${movie.title}\\n\\n${movie.desc}')">i</button>
             </div>
           </div>
         `;
@@ -545,6 +779,12 @@
         badge.classList.remove("active");
       }
     }
+
+    document.getElementById("nextSlide").addEventListener("click", nextHeroSlide);
+    document.getElementById("prevSlide").addEventListener("click", prevHeroSlide);
+
+    // Автоматаар хэдхэн секунд тутам тренд зургийг гүйлгэнэ
+    setInterval(nextHeroSlide, 4500);
 
     document.getElementById("toggleAccessBtn").addEventListener("click", () => {
       state.user.hasSubscription = !state.user.hasSubscription;
@@ -565,6 +805,7 @@
     });
 
     updateUserBadge();
+    renderHero();
     renderCategories();
     renderMovies();
   </script>
