@@ -15,6 +15,7 @@
       --muted: #94a3b8;
       --p1: #7c3aed;
       --p2: #ec4899;
+      --crimson: #e11d48;
       --cyan: #22d3ee;
       --green: #34d399;
     }
@@ -507,6 +508,7 @@
       font-size: 14.5px;
       font-weight: 800;
       line-height: 1.3;
+      cursor: pointer;
     }
     .card-foot {
       display: flex;
@@ -559,6 +561,161 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* ================= MOVIE DETAIL MODAL (LIKE SCREENSHOT) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 6, 12, 0.78);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: fadeIn 0.16s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .detail-modal {
+      width: 100%;
+      max-width: 390px;
+      background: #14111c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+    .modal-banner {
+      position: relative;
+      height: 215px;
+      background: #1c1829;
+      overflow: hidden;
+    }
+    .modal-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 17, 28, 0.15) 25%, #14111c 100%);
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 15, 24, 0.72);
+      color: #f8fafc;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px 22px;
+      margin-top: -92px;
+    }
+    .modal-top-flex {
+      display: flex;
+      align-items: flex-end;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+    .modal-mini-poster {
+      width: 108px;
+      height: 154px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      background: #1d1a2b;
+    }
+    .modal-title-group {
+      flex: 1;
+      padding-bottom: 4px;
+    }
+    .modal-movie-title {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #ffffff;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .modal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .modal-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #a1a1aa;
+      line-height: 1.45;
+    }
+    .modal-watch-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #e11d48, #f43f5e);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.35);
+    }
+    .modal-watch-btn:hover { filter: brightness(1.06); }
+    .modal-list-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #211c2d;
+      color: #f4f4f5;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .modal-list-btn.saved {
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
     }
 
     /* Plans */
@@ -689,6 +846,7 @@
         <button class="cat-pill active" data-cat="all" type="button">Бүгд</button>
         <button class="cat-pill" data-cat="featured" type="button">Онцлох</button>
         <button class="cat-pill" data-cat="action" type="button">Action</button>
+        <button class="cat-pill" data-cat="mylist" type="button">☆ Миний жагсаалт</button>
       </div>
 
       <div id="search-panel" class="search-panel hidden">
@@ -700,10 +858,10 @@
       <!-- SPOTLIGHT HERO -->
       <section id="spotlight-box" class="spotlight">
         <span class="hot-tag" id="spot-badge">🔥 ТРЕНД №1 • ҮЗЭЛТ ӨСӨЖ БАЙНА</span>
-        <h2 id="spot-title" class="spotlight-title">Шөнийн Код</h2>
+        <h2 id="spot-title" class="spotlight-title">Алтан нүдтэй залуу</h2>
         <div id="spot-meta" class="spotlight-meta">
           <span>▶ 3,535 үзсэн</span>
-          <span>• 16:9 Тоглуулагч</span>
+          <span>• 1 цаг 35 мин</span>
         </div>
         <div class="spotlight-btns">
           <button id="spot-play-btn" class="btn-watch-now" type="button">▶ Одоо үзэх</button>
@@ -787,22 +945,55 @@
         <strong style="font-size:15px;">🛠️ Шинэ кино нэмэх</strong>
         <form id="admin-form">
           <div class="cols-2">
-            <input id="m-title" type="text" placeholder="Киноны нэр" required />
+            <input id="m-title" type="text" placeholder="Киноны нэр (жнь: Алтан нүдтэй залуу)" required />
             <select id="m-cat">
               <option value="featured">Онцлох</option>
               <option value="action">Action</option>
             </select>
-            <input id="m-tag" type="text" placeholder="Шошго (жнь: Шинэ / 16:9)" />
+            <input id="m-duration" type="text" placeholder="Хугацаа (жнь: 1 цаг 35 мин)" />
+            <input id="m-origin" type="text" placeholder="Улс / Төрөл (жнь: Хятад)" />
             <input id="m-views" type="number" placeholder="Үзсэн тоо" />
             <input id="m-price" type="text" placeholder="Үнэ (жнь: 4,000₮)" />
             <input id="m-url" type="url" placeholder="Streamable эсвэл .mp4 холбоос" required />
+            <input id="m-poster" type="url" placeholder="Постер зургийн холбоос" />
           </div>
-          <input id="m-poster" type="url" placeholder="Постер зургийн холбоос" />
+          <textarea id="m-desc" rows="2" placeholder="Киноны товч тайлбар..."></textarea>
           <button class="btn-neon" type="submit">+ Жагсаалтад нэмэх</button>
         </form>
         <div id="admin-toast" class="toast-txt"></div>
       </section>
     </main>
+  </div>
+
+  <!-- ================= MOVIE DETAIL MODAL (LIKE SCREENSHOT) ================= -->
+  <div id="detail-modal-backdrop" class="modal-backdrop hidden">
+    <div class="detail-modal" role="dialog" aria-modal="true">
+      <div class="modal-banner">
+        <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Хаах">✕</button>
+        <img id="modal-banner-img" src="" alt="" />
+      </div>
+      <div class="modal-content">
+        <div class="modal-top-flex">
+          <img id="modal-poster-img" class="modal-mini-poster" src="" alt="" />
+          <div class="modal-title-group">
+            <h3 id="modal-title" class="modal-movie-title"></h3>
+            <div class="modal-chips">
+              <span id="modal-duration-chip" class="modal-chip">1 цаг 35 мин</span>
+              <span id="modal-origin-chip" class="modal-chip">Хятад</span>
+            </div>
+          </div>
+        </div>
+        <p id="modal-desc" class="modal-desc"></p>
+        <button id="modal-watch-btn" class="modal-watch-btn" type="button">
+          <span>▶</span>
+          <span>Одоо үзэх</span>
+        </button>
+        <button id="modal-list-btn" class="modal-list-btn" type="button">
+          <span id="modal-list-icon">☆</span>
+          <span id="modal-list-text">Миний жагсаалтад</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -833,7 +1024,10 @@
         id: "v1",
         cat: "featured",
         tag: "🔥 Тренд",
-        title: "Шөнийн Код",
+        duration: "1 цаг 35 мин",
+        origin: "Хятад",
+        title: "Алтан нүдтэй залуу",
+        desc: "Онцгой харааны чадвар эзэмшсэн залуугийн нууцлаг эрэл ба сорилтын түүх.",
         views: 3535,
         price: "4,000₮",
         poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=75",
@@ -843,7 +1037,10 @@
         id: "v2",
         cat: "featured",
         tag: "✦ Шинэ",
+        duration: "1 цаг 42 мин",
+        origin: "Солонгос",
         title: "Сүүдрийн Хил хязгаар",
+        desc: "Шөнийн хотын нууцыг тайлахаар нэгдсэн мөрдөгчдийн адал явдал.",
         views: 2440,
         price: "4,000₮",
         poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=75",
@@ -853,7 +1050,10 @@
         id: "v3",
         cat: "action",
         tag: "Action",
+        duration: "1 цаг 28 мин",
+        origin: "Хятад",
         title: "Хурдны Хэмнэл",
+        desc: "Цаг хугацаатай уралдах ширүүн тулаан ба эр зоригийн сорилт.",
         views: 2155,
         price: "4,000₮",
         poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=75",
@@ -863,7 +1063,10 @@
         id: "v4",
         cat: "action",
         tag: "Action",
+        duration: "1 цаг 50 мин",
+        origin: "Солонгос",
         title: "Нууц Дохио",
+        desc: "Хамгаалагдсан системд нэвтэрсэн нууц код ба түүний ард нуугдах үнэн.",
         views: 1373,
         price: "4,000₮",
         poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=75",
@@ -875,6 +1078,7 @@
     let activeCat = "all";
     let searchQuery = "";
     let spotIndex = 0;
+    let modalMovieId = null;
 
     const authScreen = document.getElementById("auth-screen");
     const appScreen = document.getElementById("app-screen");
@@ -1001,19 +1205,44 @@
 
     document.getElementById("top-trend-btn").addEventListener("click", () => {
       const list = [...getMovies()].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
-      if (list[0]) playMovie(list[0].id);
+      if (list[0]) openMovieDetail(list[0].id);
     });
 
     function getMovies() {
-      const raw = localStorage.getItem("kino991_viral_v1");
+      const raw = localStorage.getItem("kino991_viral_v2");
       if (!raw) {
-        localStorage.setItem("kino991_viral_v1", JSON.stringify(STARTER_MOVIES));
+        localStorage.setItem("kino991_viral_v2", JSON.stringify(STARTER_MOVIES));
         return STARTER_MOVIES;
       }
       try { return JSON.parse(raw); } catch { return STARTER_MOVIES; }
     }
     function saveMovies(list) {
-      localStorage.setItem("kino991_viral_v1", JSON.stringify(list));
+      localStorage.setItem("kino991_viral_v2", JSON.stringify(list));
+    }
+
+    // Watchlist ("Миний жагсаалтад")
+    function myListKey() {
+      return `kino991_mylist_${activeUser ? activeUser.uid : "guest"}`;
+    }
+    function getMyList() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(myListKey()));
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+    function toggleMyList(movieId) {
+      const list = getMyList();
+      const idx = list.indexOf(movieId);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(movieId);
+      }
+      localStorage.setItem(myListKey(), JSON.stringify(list));
+      updateModalListButton(movieId);
+      if (activeCat === "mylist") renderAll();
     }
 
     function getPlan() {
@@ -1047,6 +1276,57 @@
       return `<video src="${u}" controls autoplay playsinline></video>`;
     }
 
+    // ================= MOVIE DETAIL MODAL =================
+    function updateModalListButton(id) {
+      const saved = getMyList().includes(id);
+      const btn = document.getElementById("modal-list-btn");
+      btn.classList.toggle("saved", saved);
+      document.getElementById("modal-list-icon").textContent = saved ? "★" : "☆";
+      document.getElementById("modal-list-text").textContent = saved
+        ? "Миний жагсаалтад хадгалсан"
+        : "Миний жагсаалтад";
+    }
+
+    window.openMovieDetail = function(id) {
+      const m = getMovies().find((x) => x.id === id);
+      if (!m) return;
+      modalMovieId = id;
+
+      const posterUrl = m.poster || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=75";
+      document.getElementById("modal-banner-img").src = posterUrl;
+      document.getElementById("modal-poster-img").src = posterUrl;
+      document.getElementById("modal-title").textContent = m.title;
+      document.getElementById("modal-duration-chip").textContent = m.duration || "1 цаг 35 мин";
+      document.getElementById("modal-origin-chip").textContent = m.origin || m.tag || "Кино";
+      document.getElementById("modal-desc").textContent = m.desc || "";
+
+      updateModalListButton(id);
+      document.getElementById("detail-modal-backdrop").classList.remove("hidden");
+    };
+
+    function closeMovieDetail() {
+      document.getElementById("detail-modal-backdrop").classList.add("hidden");
+      modalMovieId = null;
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeMovieDetail);
+    document.getElementById("detail-modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "detail-modal-backdrop") closeMovieDetail();
+    });
+
+    document.getElementById("modal-watch-btn").addEventListener("click", () => {
+      if (!modalMovieId) return;
+      const targetId = modalMovieId;
+      closeMovieDetail();
+      playMovie(targetId);
+    });
+
+    document.getElementById("modal-list-btn").addEventListener("click", () => {
+      if (!modalMovieId) return;
+      toggleMyList(modalMovieId);
+    });
+
+    // ================= PLAY MOVIE =================
     window.playMovie = function(id) {
       const list = getMovies();
       const m = list.find((x) => x.id === id);
@@ -1057,7 +1337,7 @@
 
       document.getElementById("player-box").classList.remove("hidden");
       document.getElementById("pl-title").textContent = m.title;
-      document.getElementById("pl-meta").textContent = `${m.tag || "HD"} • ${m.views.toLocaleString()} үзсэн`;
+      document.getElementById("pl-meta").textContent = `${m.duration || "16:9"} • ${m.origin || m.tag || "HD"} • ${m.views.toLocaleString()} үзсэн`;
       document.getElementById("pl-frame").innerHTML = embedMedia(m.url);
 
       const adv = getAdv();
@@ -1067,11 +1347,6 @@
 
       renderAll();
       document.getElementById("player-box").scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
-    window.openWithPlan = function(id) {
-      if (!getPlan()) setPlan("30 хоног (14,900₮)");
-      playMovie(id);
     };
 
     window.shareMovie = function(title) {
@@ -1092,17 +1367,17 @@
       const list = getMovies();
       if (!list.length) return;
       const m = list[spotIndex % list.length];
-      document.getElementById("spot-badge").textContent = `🔥 ТРЕНД №${(spotIndex % list.length) + 1} • ${m.tag || "ОНЦЛОХ"}`;
+      document.getElementById("spot-badge").textContent = `🔥 ТРЕНД №${(spotIndex % list.length) + 1} • ${m.origin || m.tag || "ОНЦЛОХ"}`;
       document.getElementById("spot-title").textContent = m.title;
       document.getElementById("spot-meta").innerHTML = `
         <span>▶ ${Number(m.views || 0).toLocaleString()} үзсэн</span>
-        <span>• Үнэ: ${m.price || "4,000₮"}</span>
+        <span>• ${m.duration || "1 цаг 35 мин"}</span>
       `;
       if (m.poster) {
         document.getElementById("spotlight-box").style.backgroundImage =
           `linear-gradient(110deg, rgba(5, 7, 14, 0.95) 38%, rgba(5, 7, 14, 0.35)), url("${m.poster}")`;
       }
-      document.getElementById("spot-play-btn").onclick = () => playMovie(m.id);
+      document.getElementById("spot-play-btn").onclick = () => openMovieDetail(m.id);
     }
 
     document.getElementById("spot-next-btn").addEventListener("click", () => {
@@ -1114,27 +1389,43 @@
       renderSpotlight();
       const isAdmin = activeUser && (activeUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const unlocked = Boolean(getPlan());
+      const myList = getMyList();
       let list = getMovies();
 
-      if (activeCat !== "all") list = list.filter((x) => x.cat === activeCat);
-      if (searchQuery) list = list.filter((x) => (x.title || "").toLowerCase().includes(searchQuery));
+      if (activeCat === "mylist") {
+        list = list.filter((x) => myList.includes(x.id));
+        document.getElementById("grid-heading").textContent = "Миний жагсаалт";
+      } else {
+        document.getElementById("grid-heading").textContent = "Шилдэг бүтээлүүд";
+        if (activeCat !== "all") list = list.filter((x) => x.cat === activeCat);
+      }
+
+      if (searchQuery) {
+        list = list.filter((x) => (x.title || "").toLowerCase().includes(searchQuery));
+      }
 
       document.getElementById("grid-count").textContent = `${list.length} кино`;
+      if (!list.length) {
+        document.getElementById("movie-grid").innerHTML =
+          `<p style="color:var(--muted); font-size:13px; grid-column:1/-1;">Энэ хэсэгт одоогоор кино алга байна.</p>`;
+        return;
+      }
+
       document.getElementById("movie-grid").innerHTML = list.map((m) => `
         <article class="card-item">
-          <div class="thumb-wrap" onclick="playMovie('${m.id}')">
-            <span class="badge-top">${m.tag || "HD"}</span>
+          <div class="thumb-wrap" onclick="openMovieDetail('${m.id}')">
+            <span class="badge-top">${m.origin || m.tag || "HD"}</span>
             <span class="views-pill">🔥 ${Number(m.views || 0).toLocaleString()}</span>
             <img src="${m.poster || 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=75'}" alt="${m.title}" />
           </div>
           <div class="card-body">
-            <h3 class="card-name">${m.title}</h3>
+            <h3 class="card-name" onclick="openMovieDetail('${m.id}')">${m.title}</h3>
             <div class="card-foot">
               <span class="price-txt">${m.price || "4,000₮"}</span>
               <div class="act-group">
                 <button class="btn-share" type="button" title="Хуваалцах" onclick="shareMovie('${m.title.replace(/'/g, "\\'")}')">↗</button>
-                <button class="btn-sm ${unlocked ? 'ready' : ''}" type="button" onclick="${unlocked ? `playMovie('${m.id}')` : `openWithPlan('${m.id}')`}">
-                  ${unlocked ? "▶ Үзэх" : "Үзэх"}
+                <button class="btn-sm ${unlocked ? 'ready' : ''}" type="button" onclick="openMovieDetail('${m.id}')">
+                  ▶ Үзэх
                 </button>
               </div>
             </div>
@@ -1153,14 +1444,28 @@
       e.preventDefault();
       const title = document.getElementById("m-title").value.trim();
       const cat = document.getElementById("m-cat").value;
-      const tag = document.getElementById("m-tag").value.trim() || "Шинэ";
+      const duration = document.getElementById("m-duration").value.trim() || "1 цаг 35 мин";
+      const origin = document.getElementById("m-origin").value.trim() || "Хятад";
       const views = Number(document.getElementById("m-views").value) || 100;
       const price = document.getElementById("m-price").value.trim() || "4,000₮";
       const url = document.getElementById("m-url").value.trim();
       const poster = document.getElementById("m-poster").value.trim();
+      const desc = document.getElementById("m-desc").value.trim();
 
       const list = getMovies();
-      list.unshift({ id: "v-" + Date.now(), cat, tag, title, views, price, url, poster });
+      list.unshift({
+        id: "v-" + Date.now(),
+        cat,
+        tag: origin,
+        duration,
+        origin,
+        title,
+        desc,
+        views,
+        price,
+        url,
+        poster
+      });
       saveMovies(list);
       spotIndex = 0;
       renderAll();
