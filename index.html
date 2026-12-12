@@ -171,6 +171,7 @@
       box-shadow: 0 8px 24px rgba(236, 72, 153, 0.28);
     }
     .btn-neon:hover { filter: brightness(1.08); }
+    .btn-neon:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .err-alert {
       display: none;
@@ -405,11 +406,12 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .sec-title-row h2 { margin: 0; font-size: 18px; font-weight: 800; }
     .sec-title-row span { font-size: 12.5px; color: var(--muted); }
 
-    /* Том олон зураг нэг дор харагдах өргөн тор */
     .movie-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -582,6 +584,7 @@
       margin-top: 8px;
       min-height: 18px;
       font-weight: 600;
+      white-space: pre-line;
     }
 
     /* ================= MODALS ================= */
@@ -757,7 +760,7 @@
       background: rgba(52, 211, 153, 0.12);
       border: 1px solid rgba(52, 211, 153, 0.35);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .ss-preview {
       margin-top: 10px;
@@ -915,24 +918,24 @@
         <div class="plans-grid">
           <div class="plan-card">
             <div>
-              <strong>30 хоногийн багц</strong>
+              <strong>30 хоногийн багц (+30 хоног)</strong>
               <div class="plan-price" style="margin-top:4px;">14,900₮</div>
             </div>
-            <button class="btn-sm open-pay-with-plan" data-plan="30 хоног (14,900₮)" type="button">SS илгээх</button>
+            <button class="btn-sm open-pay-with-plan" data-plan="30 хоног (14,900₮)" data-days="30" type="button">SS илгээх</button>
           </div>
           <div class="plan-card popular">
             <div>
-              <strong>90 хоногийн багц ★</strong>
+              <strong>90 хоногийн багц ★ (+90 хоног)</strong>
               <div class="plan-price" style="margin-top:4px;">24,900₮</div>
             </div>
-            <button class="btn-sm open-pay-with-plan" data-plan="90 хоног (24,900₮)" type="button">SS илгээх</button>
+            <button class="btn-sm open-pay-with-plan" data-plan="90 хоног (24,900₮)" data-days="90" type="button">SS илгээх</button>
           </div>
           <div class="plan-card">
             <div>
-              <strong>365 хоногийн багц</strong>
+              <strong>365 хоногийн багц (+365 хоног)</strong>
               <div class="plan-price" style="margin-top:4px;">64,900₮</div>
             </div>
-            <button class="btn-sm open-pay-with-plan" data-plan="365 хоног (64,900₮)" type="button">SS илгээх</button>
+            <button class="btn-sm open-pay-with-plan" data-plan="365 хоног (64,900₮)" data-days="365" type="button">SS илгээх</button>
           </div>
         </div>
       </section>
@@ -999,14 +1002,14 @@
       <div id="user-code-display" class="code-highlight-box hidden"></div>
 
       <form id="ss-submit-form">
-        <input id="ss-plan-input" type="text" placeholder="Багц эсвэл кино (жнь: 30 хоног / 5,000₮)" required />
+        <input id="ss-plan-input" type="text" placeholder="Багц эсвэл дүн (жнь: 30 хоног / 14,900₮)" required />
         <input id="ss-memo-input" type="text" placeholder="Гүйлгээний утга" required />
         <label style="display:block; margin-top:10px; font-size:12.5px; color:var(--muted);">
           Гүйлгээ амжилттай скриншот (SS):
         </label>
         <input id="ss-file-input" type="file" accept="image/*" required style="margin-top:4px;" />
         <img id="ss-preview-img" class="ss-preview hidden" alt="SS зураг" />
-        <button class="btn-neon" type="submit">Submit — Код авах &amp; Илгээх</button>
+        <button id="ss-submit-btn" class="btn-neon" type="submit">Submit — AI шалгах &amp; Өдөр нэмэх</button>
       </form>
       <div id="ss-submit-msg" class="toast-txt"></div>
     </div>
@@ -1051,6 +1054,9 @@
   </div>
 
   <script>
+    const VERIFY_SS_URL = "https://cheiwljlkfugsgykzdis.supabase.co/functions/v1/verify-ss";
+    const SUPABASE_KEY = "";
+
     const firebaseConfig = {
       apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
       authDomain: "kino-uzetsgeey.firebaseapp.com",
@@ -1155,6 +1161,8 @@
     let spotIndex = 0;
     let modalMovieId = null;
     let ssDataUrl = "";
+    let ssMimeType = "image/jpeg";
+    let selectedPresetDays = 0;
 
     const authScreen = document.getElementById("auth-screen");
     const appScreen = document.getElementById("app-screen");
@@ -1279,7 +1287,7 @@
       localStorage.setItem(ADMIN_VAULT_MOVIES_KEY, JSON.stringify(list));
     }
 
-    // ================= CODE & PAYMENT =================
+    // ================= CODE, DAYS & PAYMENT =================
     function getUserMemoCode() {
       if (!activeUser) return "K991-0000";
       const key = `kino991_memo_${activeUser.uid}`;
@@ -1292,13 +1300,62 @@
       return code;
     }
 
-    function getUserAccessRecord() {
-      if (!activeUser) return null;
+    function getUserAccessRecord(uid = activeUser ? activeUser.uid : null) {
+      if (!uid) return null;
       try {
-        return JSON.parse(localStorage.getItem(`kino991_access_${activeUser.uid}`));
+        return JSON.parse(localStorage.getItem(`kino991_access_${uid}`));
       } catch {
         return null;
       }
+    }
+
+    function saveUserAccessRecord(uid, rec) {
+      if (!uid) return;
+      localStorage.setItem(`kino991_access_${uid}`, JSON.stringify(rec));
+    }
+
+    function determineDaysFromPlanAndAmount(planText = "", amountText = "", presetDays = 0) {
+      const pDays = Number(presetDays);
+      if (Number.isFinite(pDays) && pDays > 0) return pDays;
+
+      const combined = `${planText} ${amountText}`;
+      const digits = Number(String(combined).replace(/[^\d]/g, ""));
+
+      if (/365|1\s*жил|жил/i.test(combined) || digits >= 64900) return 365;
+      if (/90|3\s*сар|сар/i.test(combined) || digits >= 24900) return 90;
+      if (/30|14[,.]?900/i.test(combined) || digits >= 14900) return 30;
+
+      const matchDays = combined.match(/(\d{1,3})\s*хоног/i);
+      if (matchDays) return Math.max(1, Number(matchDays[1]));
+
+      return 30;
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    function calculateExtendedExpiry(currentRecord, addedDays) {
+      const now = Date.now();
+      const existingExpiresAt = Number(currentRecord?.expiresAt || 0);
+      const baseTime = existingExpiresAt > now ? existingExpiresAt : now;
+      const newExpiresAt = baseTime + addedDays * 24 * 60 * 60 * 1000;
+      return {
+        expiresAt: newExpiresAt,
+        expiresLabel: formatDateTime(newExpiresAt)
+      };
+    }
+
+    function isAccessActive(rec) {
+      if (!rec || !rec.code) return false;
+      if (rec.expiresAt && Number(rec.expiresAt) <= Date.now()) return false;
+      return true;
     }
 
     function getAllAdminPayments() {
@@ -1314,6 +1371,18 @@
       localStorage.setItem(ADMIN_VAULT_PAY_KEY, JSON.stringify(arr));
     }
 
+    function extractJsonFromText(text) {
+      if (!text) return null;
+      const clean = String(text).replace(/```json|```/gi, "").trim();
+      const match = clean.match(/\{[\s\S]*\}/);
+      if (!match) return null;
+      try {
+        return JSON.parse(match[0]);
+      } catch {
+        return null;
+      }
+    }
+
     function refreshUserAccessUI() {
       const memo = getUserMemoCode();
       document.getElementById("user-memo-code").textContent = memo;
@@ -1321,15 +1390,22 @@
 
       const rec = getUserAccessRecord();
       const box = document.getElementById("user-code-display");
+      const active = isAccessActive(rec);
+
       if (rec && rec.code) {
+        const daysInfo = rec.totalDays ? `${rec.totalDays} хоног` : (rec.addedDays ? `+${rec.addedDays} хоног` : "");
+        const expText = rec.expiresLabel ? `Дуусах: ${rec.expiresLabel}` : "";
         box.classList.remove("hidden");
         box.innerHTML = `
           <div><strong>Таны эрхийн код:</strong> <span style="color:#34d399; font-size:15px;">${rec.code}</span></div>
           <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">
-            Төлөв: ${rec.approved ? "✓ Баталгаажсан (Идэвхтэй)" : "⏳ Админ шалгаж байна"}
+            Төлөв: ${active ? "✓ Идэвхтэй" : "⌛ Хугацаа дууссан / Хүлээгдэж буй"} ${daysInfo ? "• " + daysInfo : ""}
           </div>
+          ${expText ? `<div style="font-size:12px; color:#86efac; margin-top:2px;">${expText}</div>` : ""}
         `;
-        document.getElementById("active-plan-label").textContent = `Код: ${rec.code}`;
+        document.getElementById("active-plan-label").textContent = active
+          ? `${rec.code} (${daysInfo || "Идэвхтэй"})`
+          : `Код: ${rec.code}`;
       } else {
         box.classList.add("hidden");
         box.innerHTML = "";
@@ -1447,16 +1523,17 @@
       toggleMyList(modalMovieId);
     });
 
-    // ================= PAYMENT & SS SUBMIT =================
-    function openPayModal(presetPlan = "") {
+    // ================= PAYMENT & SS SUBMIT WITH AI + DAYS =================
+    function openPayModal(presetPlan = "", presetDays = 0) {
       refreshUserAccessUI();
+      selectedPresetDays = Number(presetDays) || 0;
       if (presetPlan) document.getElementById("ss-plan-input").value = presetPlan;
       document.getElementById("ss-submit-msg").textContent = "";
       document.getElementById("pay-modal-backdrop").classList.remove("hidden");
     }
-    document.getElementById("open-pay-sheet-btn").addEventListener("click", () => openPayModal(""));
+    document.getElementById("open-pay-sheet-btn").addEventListener("click", () => openPayModal("", 0));
     document.querySelectorAll(".open-pay-with-plan").forEach((b) => {
-      b.addEventListener("click", () => openPayModal(b.dataset.plan));
+      b.addEventListener("click", () => openPayModal(b.dataset.plan, Number(b.dataset.days) || 0));
     });
     document.getElementById("pay-modal-close").addEventListener("click", () => {
       document.getElementById("pay-modal-backdrop").classList.add("hidden");
@@ -1465,6 +1542,7 @@
     document.getElementById("ss-file-input").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      ssMimeType = file.type || "image/jpeg";
       const reader = new FileReader();
       reader.onload = () => {
         ssDataUrl = String(reader.result || "");
@@ -1475,51 +1553,161 @@
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("ss-submit-form").addEventListener("submit", (e) => {
+    document.getElementById("ss-submit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeUser) return;
+
       const planText = document.getElementById("ss-plan-input").value.trim();
       const memoText = document.getElementById("ss-memo-input").value.trim();
+      const msgEl = document.getElementById("ss-submit-msg");
+      const btnEl = document.getElementById("ss-submit-btn");
+
       if (!ssDataUrl) {
-        document.getElementById("ss-submit-msg").textContent = "Скриншот зургаа сонгоно уу.";
+        msgEl.textContent = "Скриншот зургаа сонгоно уу.";
         return;
       }
 
-      // Submit дармагц хэрэглэгчид өөрийн кодыг шууд гаргаж өгнө
       const existingRec = getUserAccessRecord();
       const issuedCode = (existingRec && existingRec.code)
         ? existingRec.code
         : `K991-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      localStorage.setItem(`kino991_access_${activeUser.uid}`, JSON.stringify({
-        code: issuedCode,
-        plan: planText,
-        approved: false,
-        updatedAt: Date.now()
-      }));
+      btnEl.disabled = true;
+      btnEl.textContent = "AI баримт шалгаж байна...";
+      msgEl.textContent = "⏳ Төлбөрийн баримтыг AI-аар шалгаж байна...";
 
-      const payments = getAllAdminPayments();
-      payments.unshift({
-        id: "pay-" + Date.now(),
-        uid: activeUser.uid,
-        userLabel: (activeUser.email || "").endsWith(`@${AUTH_DOMAIN}`)
-          ? `+976 ${activeUser.email.split("@")[0]}`
-          : (activeUser.email || activeUser.uid),
-        plan: planText,
-        memo: memoText,
-        ssImage: ssDataUrl,
-        status: "pending",
-        grantedCode: issuedCode,
-        createdAt: new Date().toLocaleString("mn-MN")
-      });
-      saveAllAdminPayments(payments);
-      refreshUserAccessUI();
+      let aiParsed = null;
+      let aiRawText = "";
+      let aiError = "";
 
-      document.getElementById("ss-submit-msg").textContent =
-        `✓ Илгээгдлээ! Таны код: ${issuedCode}`;
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (SUPABASE_KEY) {
+          headers["Authorization"] = `Bearer ${SUPABASE_KEY}`;
+          headers["apikey"] = SUPABASE_KEY;
+        }
+
+        const res = await fetch(VERIFY_SS_URL, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            imageBase64: ssDataUrl,
+            mimeType: ssMimeType,
+            expectedMemo: memoText,
+            expectedPlan: planText
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          aiError = data.error || "Edge Function хариу буцаасангүй.";
+        } else {
+          aiRawText = data.aiResult || "";
+          aiParsed = extractJsonFromText(aiRawText);
+        }
+      } catch (err) {
+        aiError = err?.message || String(err);
+      }
+
+      const memoMatches =
+        !memoText ||
+        !aiParsed?.memoText ||
+        String(aiParsed.memoText || "").toUpperCase().includes(memoText.toUpperCase());
+
+      const aiApproved = Boolean(
+        aiParsed &&
+        aiParsed.autoApprove === true &&
+        aiParsed.accountMatched === true &&
+        memoMatches
+      );
+
+      const addedDays = determineDaysFromPlanAndAmount(planText, aiParsed?.amountText || "", selectedPresetDays);
+
+      if (aiApproved) {
+        const ext = calculateExtendedExpiry(existingRec, addedDays);
+        const prevTotalDays = (existingRec && isAccessActive(existingRec))
+          ? Number(existingRec.totalDays || 0)
+          : 0;
+        const totalDays = prevTotalDays + addedDays;
+
+        saveUserAccessRecord(activeUser.uid, {
+          code: issuedCode,
+          plan: planText,
+          addedDays,
+          totalDays,
+          amountText: aiParsed.amountText || "",
+          expiresAt: ext.expiresAt,
+          expiresLabel: ext.expiresLabel,
+          approved: true,
+          updatedAt: Date.now()
+        });
+
+        const payments = getAllAdminPayments();
+        payments.unshift({
+          id: "pay-" + Date.now(),
+          uid: activeUser.uid,
+          userLabel: (activeUser.email || "").endsWith(`@${AUTH_DOMAIN}`)
+            ? `+976 ${activeUser.email.split("@")[0]}`
+            : (activeUser.email || activeUser.uid),
+          plan: planText,
+          memo: memoText,
+          addedDays,
+          expiresAt: ext.expiresAt,
+          expiresLabel: ext.expiresLabel,
+          amountText: aiParsed.amountText || "",
+          ssImage: ssDataUrl,
+          status: "approved",
+          grantedCode: issuedCode,
+          createdAt: new Date().toLocaleString("mn-MN")
+        });
+        saveAllAdminPayments(payments);
+        refreshUserAccessUI();
+        renderAll();
+
+        msgEl.textContent =
+          `✓ AI баталгаажууллаа! +${addedDays} хоног нэмэгдлээ.\nКод: ${issuedCode}\nДуусах огноо: ${ext.expiresLabel}\nДүн: ${aiParsed.amountText || "-"}`;
+      } else {
+        saveUserAccessRecord(activeUser.uid, {
+          code: issuedCode,
+          plan: planText,
+          addedDays,
+          totalDays: existingRec?.totalDays || 0,
+          expiresAt: existingRec?.expiresAt || 0,
+          expiresLabel: existingRec?.expiresLabel || "",
+          approved: false,
+          updatedAt: Date.now()
+        });
+
+        const payments = getAllAdminPayments();
+        payments.unshift({
+          id: "pay-" + Date.now(),
+          uid: activeUser.uid,
+          userLabel: (activeUser.email || "").endsWith(`@${AUTH_DOMAIN}`)
+            ? `+976 ${activeUser.email.split("@")[0]}`
+            : (activeUser.email || activeUser.uid),
+          plan: planText,
+          memo: memoText,
+          addedDays,
+          amountText: aiParsed?.amountText || "",
+          aiReason: aiParsed?.reason || aiError || "Гараар нягтлах шаардлагатай",
+          ssImage: ssDataUrl,
+          status: "pending",
+          grantedCode: issuedCode,
+          createdAt: new Date().toLocaleString("mn-MN")
+        });
+        saveAllAdminPayments(payments);
+        refreshUserAccessUI();
+
+        msgEl.textContent =
+          `⏳ Илгээгдлээ (Админ шалгана).\nТаны код: ${issuedCode} (+${addedDays} хоног багц)\nТайлбар: ${aiParsed?.reason || aiError || "Мэдээллийг нягталж байна."}`;
+      }
+
       ssDataUrl = "";
+      selectedPresetDays = 0;
       document.getElementById("ss-preview-img").classList.add("hidden");
       document.getElementById("ss-file-input").value = "";
+      btnEl.disabled = false;
+      btnEl.textContent = "Submit — AI шалгах & Өдөр нэмэх";
     });
 
     // ================= ADMIN ADD MOVIE & SS REVIEW =================
@@ -1573,40 +1761,64 @@
         return;
       }
 
-      container.innerHTML = list.map((p) => `
-        <div class="req-card">
-          <div><strong>Хэрэглэгч:</strong> ${p.userLabel}</div>
-          <div><strong>Гүйлгээний утга:</strong> <span style="color:#34d399;">${p.memo}</span> • <strong>Багц:</strong> ${p.plan}</div>
-          <div><strong>Төлөв:</strong> ${p.status === "approved" ? `Баталгаажсан (${p.grantedCode})` : `Хүлээгдэж буй (${p.grantedCode})`}</div>
-          <img src="${p.ssImage}" alt="SS" />
-          <input id="grant-code-${p.id}" type="text" value="${p.grantedCode}" placeholder="Эрхийн код" style="margin-top:4px;" />
-          <button class="btn-sm ready" type="button" onclick="approvePayment('${p.id}')">✓ Эрх &amp; Код баталгаажуулах</button>
-        </div>
-      `).join("");
+      container.innerHTML = list.map((p) => {
+        const defaultDays = p.addedDays || determineDaysFromPlanAndAmount(p.plan, p.amountText, 0);
+        return `
+          <div class="req-card">
+            <div><strong>Хэрэглэгч:</strong> ${p.userLabel}</div>
+            <div><strong>Гүйлгээний утга:</strong> <span style="color:#34d399;">${p.memo}</span> • <strong>Багц:</strong> ${p.plan}</div>
+            <div><strong>Төлөв:</strong> ${p.status === "approved" ? `Баталгаажсан (${p.grantedCode}, Дуусах: ${p.expiresLabel || "-"})` : `Хүлээгдэж буй (${p.grantedCode})`}</div>
+            ${p.aiReason ? `<div style="color:#fbbf24;">AI тэмдэглэл: ${p.aiReason}</div>` : ""}
+            <img src="${p.ssImage}" alt="SS" />
+            <div class="cols-2">
+              <input id="grant-code-${p.id}" type="text" value="${p.grantedCode}" placeholder="Эрхийн код" style="margin-top:0;" />
+              <input id="grant-days-${p.id}" type="number" min="1" value="${defaultDays}" placeholder="Нэмэх хоног" style="margin-top:0;" />
+            </div>
+            <button class="btn-sm ready" type="button" onclick="approvePayment('${p.id}')">✓ Эрх, Хоног &amp; Код баталгаажуулах</button>
+          </div>
+        `;
+      }).join("");
     }
 
     window.approvePayment = function(payId) {
       if (!isAdminUser()) return;
-      const inputEl = document.getElementById(`grant-code-${payId}`);
-      const customCode = (inputEl ? inputEl.value : "").trim() || `K991-${Math.floor(1000 + Math.random() * 9000)}`;
+      const codeEl = document.getElementById(`grant-code-${payId}`);
+      const daysEl = document.getElementById(`grant-days-${payId}`);
+      const customCode = (codeEl ? codeEl.value : "").trim() || `K991-${Math.floor(1000 + Math.random() * 9000)}`;
+      const addDays = Math.max(1, Number(daysEl ? daysEl.value : 30) || 30);
 
       const payments = getAllAdminPayments();
       const target = payments.find((x) => x.id === payId);
       if (!target) return;
 
+      const prevTargetRec = getUserAccessRecord(target.uid);
+      const ext = calculateExtendedExpiry(prevTargetRec, addDays);
+      const prevTotal = (prevTargetRec && isAccessActive(prevTargetRec))
+        ? Number(prevTargetRec.totalDays || 0)
+        : 0;
+      const totalDays = prevTotal + addDays;
+
       target.status = "approved";
       target.grantedCode = customCode;
+      target.addedDays = addDays;
+      target.expiresAt = ext.expiresAt;
+      target.expiresLabel = ext.expiresLabel;
       saveAllAdminPayments(payments);
 
-      localStorage.setItem(`kino991_access_${target.uid}`, JSON.stringify({
+      saveUserAccessRecord(target.uid, {
         code: customCode,
         plan: target.plan,
+        addedDays: addDays,
+        totalDays,
+        expiresAt: ext.expiresAt,
+        expiresLabel: ext.expiresLabel,
         approved: true,
         approvedAt: Date.now()
-      }));
+      });
 
       refreshUserAccessUI();
       renderAdminSsList();
+      renderAll();
     };
 
     document.getElementById("open-admin-review-btn").addEventListener("click", () => {
@@ -1683,7 +1895,7 @@
       renderSpotlight();
       const adminFlag = isAdminUser();
       const rec = getUserAccessRecord();
-      const hasAccess = Boolean(rec && rec.code);
+      const hasAccess = isAccessActive(rec);
       const myList = getMyList();
       let list = getMovies();
 
