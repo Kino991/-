@@ -72,6 +72,26 @@
       box-sizing: border-box;
       margin-top: 10px;
     }
+    .phone-row {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .phone-prefix {
+      padding: 11px 12px;
+      background: #1d2233;
+      border: 1px solid #2f3650;
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      color: #c7d2fe;
+      font-size: 14px;
+      font-weight: 600;
+      user-select: none;
+    }
+    .phone-row input {
+      margin-top: 0;
+      border-radius: 0 10px 10px 0;
+    }
     .divider {
       margin: 20px 0;
       border-top: 1px solid #262b3d;
@@ -106,8 +126,8 @@
 <body>
   <div class="card">
     <div class="badge">Kino991 Auth</div>
-    <h2>Нэвтрэх &amp; Баталгаажуулалт</h2>
-    <p class="sub">Google эсвэл утасны дугаараар (+976...) нэвтэрнэ үү.</p>
+    <h2>Нэвтрэх &amp; Бүртгүүлэх</h2>
+    <p class="sub">8 оронтой утасны дугаар + нууц үг эсвэл Google-ээр нэвтэрнэ үү.</p>
 
     <!-- 1. Google нэвтрэлт -->
     <button id="google-login-btn" class="btn btn-primary" type="button">
@@ -116,30 +136,32 @@
 
     <div class="divider"></div>
 
-    <!-- 2. Утасны дугаараар нэвтрэх (Phone Auth + reCAPTCHA) -->
+    <!-- 2. Утасны дугаар + нууц үг -->
+    <div class="phone-row">
+      <span class="phone-prefix">+976</span>
+      <input
+        id="phone-input"
+        type="tel"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="96921007"
+      />
+    </div>
+
     <input
-      id="phone-input"
-      type="tel"
-      placeholder="+97696921007 эсвэл 96921007"
+      id="password-input"
+      type="password"
+      placeholder="Нууц үг (хамгийн багадаа 6 тэмдэгт)"
     />
-    <div id="recaptcha-container" style="margin-top: 10px;"></div>
-    <button id="send-code-btn" class="btn" type="button">
-      Баталгаажуулах код илгээх
+
+    <button id="phone-login-btn" class="btn btn-primary" type="button">
+      Нэвтрэх (Дугаар + Нууц үг)
+    </button>
+    <button id="phone-register-btn" class="btn" type="button">
+      Бүртгүүлэх (Шинэ дугаар + Нууц үг)
     </button>
 
-    <!-- 3. Ирсэн / туршилтын 6 оронтой код оруулах -->
-    <input
-      id="otp-input"
-      type="text"
-      inputmode="numeric"
-      maxlength="6"
-      placeholder="6 оронтой код (жишээ нь 123456)"
-    />
-    <button id="verify-code-btn" class="btn btn-primary" type="button">
-      Код баталгаажуулж нэвтрэх
-    </button>
-
-    <!-- 4. Гарах -->
+    <!-- 3. Гарах -->
     <button id="logout-btn" class="btn btn-danger" type="button">
       Гарах (Sign out)
     </button>
@@ -172,62 +194,49 @@
     }
 
     const ADMIN_EMAIL = "tt3776444@gmail.com";
-
-    auth.languageCode = "mn";
-    // auth.useDeviceLanguage();
-
-    // Туршилтын үед бодит SMS явуулахгүйгээр шалгах бол true болгоно;
-    // жинхэнэ SMS ашиглах үед false болгоорой.
-    auth.settings.appVerificationDisabledForTesting = false;
+    const PHONE_DOMAIN = "kino991.mn";
 
     const statusBox = document.getElementById("status-box");
     const phoneInput = document.getElementById("phone-input");
-    const otpInput = document.getElementById("otp-input");
-
-    let confirmationResultGlobal = null;
-    window.recaptchaWidgetId = null;
+    const passwordInput = document.getElementById("password-input");
 
     function setStatus(msg) {
       statusBox.textContent = msg;
     }
 
-    function normalizePhoneNumber(raw) {
-      const cleaned = (raw || "").trim().replace(/[\s\-()]/g, "");
-      if (!cleaned) return "";
-      if (cleaned.startsWith("+")) return cleaned;
-      if (/^976\d{8}$/.test(cleaned)) return `+${cleaned}`;
-      if (/^\d{8}$/.test(cleaned)) return `+976${cleaned}`;
-      return cleaned;
+    phoneInput.addEventListener("input", () => {
+      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    function extract8DigitPhone(raw) {
+      const digits = (raw || "").replace(/\D/g, "");
+      if (digits.length === 8) return digits;
+      if (digits.length === 11 && digits.startsWith("976")) return digits.slice(3);
+      return "";
     }
 
-    window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
-      size: "normal",
-      callback: () => {
-        setStatus("reCAPTCHA амжилттай баталгаажлаа. Код илгээхэд бэлэн.");
-      },
-      "expired-callback": () => {
-        setStatus("reCAPTCHA хугацаа дууссан тул дахин баталгаажуулна уу.");
-        resetRecaptcha();
-      }
-    });
+    function phoneToInternalEmail(phone8) {
+      return `${phone8}@${PHONE_DOMAIN}`;
+    }
 
-    window.recaptchaVerifier.render().then((widgetId) => {
-      window.recaptchaWidgetId = widgetId;
-    });
+    function getPhoneAndPassword() {
+      const phone8 = extract8DigitPhone(phoneInput.value);
+      const password = passwordInput.value || "";
 
-    function resetRecaptcha() {
-      try {
-        if (window.grecaptcha && window.recaptchaWidgetId !== null) {
-          grecaptcha.reset(window.recaptchaWidgetId);
-        } else if (window.recaptchaVerifier) {
-          window.recaptchaVerifier.render().then((widgetId) => {
-            window.recaptchaWidgetId = widgetId;
-            if (window.grecaptcha) grecaptcha.reset(widgetId);
-          });
-        }
-      } catch (e) {
-        console.warn("reCAPTCHA reset error:", e);
+      if (!phone8) {
+        setStatus("8 оронтой утасны дугаараа зөв оруулна уу (жишээ нь 96921007).");
+        return null;
       }
+      if (password.length < 6) {
+        setStatus("Нууц үг хамгийн багадаа 6 тэмдэгт байх ёстой.");
+        return null;
+      }
+      return {
+        phone8,
+        formattedPhone: `+976${phone8}`,
+        internalEmail: phoneToInternalEmail(phone8),
+        password
+      };
     }
 
     async function handleUserSession(user) {
@@ -236,18 +245,24 @@
         return;
       }
 
+      const isPhoneAccount = (user.email || "").endsWith(`@${PHONE_DOMAIN}`);
+      const phoneFromEmail = isPhoneAccount
+        ? `+976${user.email.split("@")[0]}`
+        : user.phoneNumber;
+
       const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const infoLines = [
         "Төлөв: Нэвтэрсэн",
         `UID: ${user.uid}`,
-        user.email ? `Имэйл: ${user.email}` : null,
-        user.phoneNumber ? `Утас: ${user.phoneNumber}` : null,
+        phoneFromEmail ? `Утас: ${phoneFromEmail}` : null,
+        !isPhoneAccount && user.email ? `Имэйл: ${user.email}` : null,
         `Эрх: ${isAdmin ? "ADMIN" : "Хэрэглэгч (Багц: 30/90/365 хоног шалгана)"}`
       ].filter(Boolean);
 
       setStatus(infoLines.join("\n"));
     }
 
+    // 1. Google нэвтрэлт
     document.getElementById("google-login-btn").addEventListener("click", async () => {
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
@@ -258,51 +273,47 @@
       }
     });
 
-    document.getElementById("send-code-btn").addEventListener("click", async () => {
-      const phoneNumber = normalizePhoneNumber(phoneInput.value);
-      if (!phoneNumber) {
-        setStatus("Утасны дугаараа оруулна уу (жишээ нь +97696921007).");
-        return;
-      }
+    // 2. Дугаар + нууц үгээр нэвтрэх
+    document.getElementById("phone-login-btn").addEventListener("click", async () => {
+      const creds = getPhoneAndPassword();
+      if (!creds) return;
 
       try {
-        setStatus(`Баталгаажуулах код илгээж байна (${phoneNumber})...`);
-        const appVerifier = window.recaptchaVerifier;
-        const confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, appVerifier);
-        confirmationResultGlobal = confirmationResult;
-        setStatus(`Код илгээгдлээ (${phoneNumber}). 6 оронтой кодоо оруулна уу.`);
-      } catch (error) {
-        resetRecaptcha();
-        setStatus(`SMS/Код илгээхэд алдаа гарлаа: ${error.message}`);
-      }
-    });
-
-    document.getElementById("verify-code-btn").addEventListener("click", async () => {
-      const code = (otpInput.value || "").trim();
-      if (!code) {
-        setStatus("6 оронтой баталгаажуулах кодоо бичнэ үү.");
-        return;
-      }
-      if (!confirmationResultGlobal) {
-        setStatus("Эхлээд 'Баталгаажуулах код илгээх' товчийг дарна уу.");
-        return;
-      }
-
-      try {
-        const result = await confirmationResultGlobal.confirm(code);
+        setStatus(`Нэвтэрч байна (${creds.formattedPhone})...`);
+        const result = await auth.signInWithEmailAndPassword(creds.internalEmail, creds.password);
         await handleUserSession(result.user);
       } catch (error) {
-        resetRecaptcha();
-        setStatus(`Код буруу эсвэл хугацаа дууссан байна: ${error.message}`);
+        if (error.code === "auth/user-not-found" || error.code === "auth/invalid-credential") {
+          setStatus("Дугаар эсвэл нууц үг буруу байна. Шинэ бол 'Бүртгүүлэх' товчийг дарна уу.");
+        } else {
+          setStatus(`Нэвтрэх алдаа: ${error.message}`);
+        }
       }
     });
 
+    // 3. Дугаар + нууц үгээр бүртгүүлэх
+    document.getElementById("phone-register-btn").addEventListener("click", async () => {
+      const creds = getPhoneAndPassword();
+      if (!creds) return;
+
+      try {
+        setStatus(`Бүртгэж байна (${creds.formattedPhone})...`);
+        const result = await auth.createUserWithEmailAndPassword(creds.internalEmail, creds.password);
+        await handleUserSession(result.user);
+      } catch (error) {
+        if (error.code === "auth/email-already-in-use") {
+          setStatus("Энэ утасны дугаар аль хэдийн бүртгэгдсэн байна. 'Нэвтрэх' товчийг дарна уу.");
+        } else {
+          setStatus(`Бүртгүүлэх алдаа: ${error.message}`);
+        }
+      }
+    });
+
+    // 4. Гарах
     document.getElementById("logout-btn").addEventListener("click", async () => {
       try {
         await auth.signOut();
-        confirmationResultGlobal = null;
-        otpInput.value = "";
-        resetRecaptcha();
+        passwordInput.value = "";
         setStatus("Төлөв: Системээс гарлаа.");
       } catch (error) {
         setStatus(`Гарахад алдаа гарлаа: ${error.message}`);
