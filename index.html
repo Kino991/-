@@ -3,503 +3,566 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kino991</title>
+  <title>Kino991 — Орчин үеийн Кино Платформ</title>
   <style>
     * { box-sizing: border-box; }
+    :root {
+      --bg: #070911;
+      --surface: #101424;
+      --surface-2: #171d33;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --emerald: #10b981;
+    }
+
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #070a12;
-      color: #f8fafc;
       margin: 0;
       min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
     }
     .hidden { display: none !important; }
 
-    /* ================= AUTH ================= */
-    .auth-wrap {
+    /* ================= AUTH SCREEN ================= */
+    .auth-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
     }
-    .auth-box {
+    .auth-panel {
       width: 100%;
-      max-width: 390px;
-      background: #0f1422;
-      border: 1px solid #1e2842;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-width: 400px;
+      background: rgba(16, 20, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
     }
-    .auth-logo {
-      font-size: 20px;
-      font-weight: 900;
-      color: #ff2a38;
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 10px;
     }
-    .auth-title {
+    .auth-panel h1 {
       margin: 0 0 6px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
     }
-    .auth-desc {
-      margin: 0 0 16px;
+    .auth-panel p {
+      margin: 0 0 18px;
       font-size: 13px;
-      color: #94a3b8;
+      color: var(--muted);
+      line-height: 1.45;
     }
 
-    .google-btn {
+    .btn-google {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid #dadce0;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
       background: #ffffff;
-      color: #1f1f1f;
+      color: #0f172a;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .google-btn:hover { background: #f1f5f9; }
+    .btn-google:hover { background: #f1f5f9; }
+    .btn-google:active { transform: scale(0.99); }
 
-    .or-line {
+    .sep {
       display: flex;
       align-items: center;
-      margin: 16px 0;
+      margin: 18px 0;
       color: #64748b;
       font-size: 12px;
     }
-    .or-line::before, .or-line::after {
+    .sep::before, .sep::after {
       content: "";
       flex: 1;
-      border-bottom: 1px solid #1e2842;
+      border-bottom: 1px solid var(--border);
     }
-    .or-line span { padding: 0 10px; }
+    .sep span { padding: 0 10px; }
 
-    .mode-switch {
+    .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #090d17;
+      gap: 4px;
+      background: #0b0e19;
       padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #1b243c;
+      border-radius: 12px;
+      border: 1px solid var(--border);
       margin-bottom: 12px;
     }
-    .mode-btn {
+    .auth-tab {
       padding: 8px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: transparent;
-      color: #94a3b8;
+      color: var(--muted);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .mode-btn.active {
-      background: #ef4444;
-      color: #ffffff;
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
     }
 
-    .tel-box {
+    .phone-input-group {
       display: flex;
       align-items: center;
       margin-top: 10px;
     }
-    .tel-code {
+    .prefix-box {
       padding: 11px 12px;
-      background: #161f36;
-      border: 1px solid #263354;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-right: none;
-      border-radius: 10px 0 0 10px;
+      border-radius: 12px 0 0 12px;
       font-size: 14px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #c7d2fe;
       user-select: none;
     }
     input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #263354;
-      background: #090d17;
-      color: #ffffff;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b0e19;
+      color: var(--text);
       font-size: 14px;
       margin-top: 10px;
       outline: none;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
-    .tel-box input { margin-top: 0; border-radius: 0 10px 10px 0; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+    .phone-input-group input {
+      margin-top: 0;
+      border-radius: 0 12px 12px 0;
+    }
 
-    .submit-btn {
+    .btn-grad {
       width: 100%;
-      padding: 12px;
+      padding: 12px 14px;
       border: none;
-      border-radius: 10px;
-      background: #ef4444;
-      color: #ffffff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 14px;
     }
-    .submit-btn:hover { background: #dc2626; }
+    .btn-grad:hover { filter: brightness(1.07); }
 
-    .err-box {
+    .auth-alert {
       display: none;
       margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 9px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
       font-size: 12.5px;
     }
 
-    /* ================= TOP BAR ================= */
-    .header {
+    /* ================= MAIN NAVIGATION ================= */
+    .nav {
       position: sticky;
       top: 0;
       z-index: 30;
+      background: rgba(7, 9, 17, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 14px;
-      background: rgba(8, 12, 22, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #161e33;
     }
-    .brand {
-      font-size: 19px;
+    .nav-brand {
+      font-size: 18px;
       font-weight: 900;
-      color: #ff2a38;
-      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .header-right {
+    .nav-controls {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .icon-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid #202b47;
-      background: #101626;
-      color: #e2e8f0;
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       font-size: 14px;
     }
-    .profile-pill {
+    .user-chip {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 4px 11px 4px 5px;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
       border-radius: 999px;
-      background: #111829;
-      border: 1px solid #222e4d;
+      background: var(--surface);
+      border: 1px solid var(--border);
       font-size: 12.5px;
       font-weight: 600;
-      color: #f1f5f9;
       cursor: pointer;
     }
-    .profile-badge {
+    .user-dot {
       width: 24px;
       height: 24px;
       border-radius: 999px;
-      background: #dc2626;
-      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      color: #070911;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .search-drawer {
-      padding: 0 14px 12px;
-      background: #080c16;
-      border-bottom: 1px solid #161e33;
-    }
-    .search-drawer input {
-      margin-top: 0;
-      background: #0f1524;
-      border-color: #222e4d;
-    }
-
-    /* ================= CONTENT ================= */
-    .wrap {
-      max-width: 880px;
+    .subbar {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 12px 14px 28px;
+      padding: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
+    .subbar input { margin-top: 0; }
+
+    /* ================= LAYOUT & SECTIONS ================= */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
       display: grid;
-      gap: 16px;
+      gap: 20px;
     }
 
-    .player-card {
-      background: #0f1524;
-      border: 1px solid #1f2a47;
-      border-radius: 14px;
-      padding: 12px;
+    .hero-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(125deg, rgba(16, 20, 36, 0.94) 38%, rgba(16, 20, 36, 0.45)),
+                  url("https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=70") center/cover;
+      padding: 22px;
+      display: grid;
+      gap: 12px;
     }
-    .player-top {
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      max-width: 560px;
+    }
+    .hero-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      max-width: 540px;
+      line-height: 1.45;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .btn-play-hero {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 16:9 Player */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .player-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
     }
-    .ratio-16-9 {
+    .player-16-9 {
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #05070d;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
+      background: #05070e;
     }
-    .ratio-16-9 iframe,
-    .ratio-16-9 video {
+    .player-16-9 iframe,
+    .player-16-9 video {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
     }
 
-    .grid-2 {
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .sec-head span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Clean Modern Movie Cards */
+    .movies-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     @media (min-width: 720px) {
-      .grid-2 {
+      .movies-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    .movie-card {
-      background: #0e1422;
-      border: 1px solid #1a233b;
-      border-radius: 12px;
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .poster-box {
+    .m-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .m-thumb {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 4;
-      background: #141c30;
-      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-2);
       cursor: pointer;
+      overflow: hidden;
     }
-    .poster-box img {
+    .m-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .tag-chip {
+    .m-pill {
       position: absolute;
       top: 8px;
       left: 8px;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(7, 9, 17, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 11px;
       font-weight: 700;
-      background: rgba(15, 23, 42, 0.85);
       color: #e2e8f0;
     }
-    .card-meta {
-      padding: 10px;
+    .m-body {
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       flex: 1;
     }
-    .card-title {
+    .m-title {
       margin: 0;
       font-size: 14px;
       font-weight: 700;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      line-height: 1.35;
     }
-    .views-line {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+    .m-meta {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--muted);
     }
-    .red-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #ef4444;
-      display: inline-block;
-    }
-    .bottom-row {
+    .m-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       margin-top: auto;
+      padding-top: 4px;
     }
-    .strike-price {
-      font-size: 11px;
-      color: #64748b;
-      text-decoration: line-through;
-      line-height: 1.1;
-    }
-    .sale-price {
-      font-size: 14px;
+    .m-price {
+      font-size: 13.5px;
       font-weight: 800;
-      color: #22c55e;
-      line-height: 1.2;
+      color: var(--emerald);
     }
-    .pay-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: none;
-      background: linear-gradient(180deg, #f59e0b, #ea580c);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pay-btn.open-btn {
-      background: #16a34a;
-    }
-
-    .vip-box {
-      background: linear-gradient(180deg, #091b36 0%, #071124 100%);
-      border: 1.5px solid #0ea5e9;
-      border-radius: 14px;
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
-    .vip-title {
-      font-size: 16px;
-      font-weight: 900;
-      color: #38bdf8;
-      line-height: 1.25;
-      margin: 8px 0 4px;
-    }
-    .vip-cost {
-      font-size: 20px;
-      font-weight: 900;
-      color: #38bdf8;
-      margin: 6px 0 10px;
-    }
-    .vip-cost small {
-      font-size: 12px;
-      color: #94a3b8;
-      font-weight: 600;
-    }
-    .vip-join-btn {
-      width: 100%;
-      padding: 10px 8px;
+    .m-btn {
+      padding: 7px 12px;
       border-radius: 9px;
       border: none;
-      background: linear-gradient(90deg, #0284c7, #2563eb);
+      background: var(--surface-2);
       color: #fff;
-      font-size: 12.5px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
-
-    .banner-vip {
-      border-radius: 14px;
-      min-height: 160px;
-      border: 1px solid #283863;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 58, 138, 0.75)),
-                  url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=60") center/cover;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+    .m-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-    .banner-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 22px;
-      border-radius: 999px;
-      border: 1.5px solid #7dd3fc;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+    .m-btn.unlocked {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
     }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .section-head h3 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
-    .section-head span {
-      font-size: 12.5px;
-      color: #64748b;
-    }
-
-    .panel {
-      background: #0f1524;
-      border: 1px solid #1b243c;
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .form-cols {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-    }
-    .mini-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #283556;
-      background: #162038;
-      color: #e2e8f0;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .del-btn {
+    .m-del {
       padding: 6px 8px;
-      border-radius: 7px;
-      border: 1px solid #7f1d1d;
-      background: #450a0a;
-      color: #fca5a5;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .feedback {
+
+    /* Plans Strip */
+    .plans-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .plan-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .plan-box.highlight {
+      border-color: rgba(129, 140, 248, 0.6);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.12), var(--surface));
+    }
+    .plan-amt {
+      font-size: 18px;
+      font-weight: 800;
+      color: #a5b4fc;
+    }
+
+    /* Cards for Adventure & Admin */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .grid-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .note-line {
       font-size: 12.5px;
-      color: #4ade80;
+      color: #6ee7b7;
       margin-top: 8px;
       min-height: 16px;
     }
@@ -511,14 +574,14 @@
 </head>
 <body>
 
-  <!-- ================= НЭВТРЭХ & БҮРТГҮҮЛЭХ ================= -->
-  <div id="auth-view" class="auth-wrap">
-    <div class="auth-box">
-      <div class="auth-logo">Kino991</div>
-      <h2 id="auth-heading" class="auth-title">Нэвтрэх</h2>
-      <p id="auth-caption" class="auth-desc">8 оронтой дугаар + 4 оронтой ПИН эсвэл Google-ээр орно уу.</p>
+  <!-- ================= AUTH ================= -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-panel">
+      <div class="brand-mark">✦ Kino991</div>
+      <h1 id="auth-title">Тавтай морил</h1>
+      <p id="auth-sub">8 оронтой утасны дугаар + 4 оронтой ПИН эсвэл Google-ээр нэвтэрнэ үү.</p>
 
-      <button id="google-btn" class="google-btn" type="button">
+      <button id="google-btn" class="btn-google" type="button">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -528,114 +591,163 @@
         <span>Google-ээр нэвтрэх</span>
       </button>
 
-      <div class="or-line"><span>эсвэл</span></div>
+      <div class="sep"><span>эсвэл дугаар + 4 оронтой ПИН</span></div>
 
-      <div class="mode-switch">
-        <button id="switch-login" class="mode-btn active" type="button">Нэвтрэх</button>
-        <button id="switch-register" class="mode-btn" type="button">Бүртгүүлэх</button>
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Нэвтрэх</button>
+        <button id="tab-register" class="auth-tab" type="button">Бүртгүүлэх</button>
       </div>
 
-      <form id="form-login">
-        <div class="tel-box">
-          <span class="tel-code">+976</span>
-          <input id="in-login-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="96921007" required />
+      <form id="login-form">
+        <div class="phone-input-group">
+          <span class="prefix-box">+976</span>
+          <input id="login-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="96921007" required />
         </div>
-        <input id="in-login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код" required />
-        <button class="submit-btn" type="submit">Нэвтрэх</button>
+        <input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код" required />
+        <button class="btn-grad" type="submit">Нэвтрэх</button>
       </form>
 
-      <form id="form-register" class="hidden">
-        <div class="tel-box">
-          <span class="tel-code">+976</span>
-          <input id="in-reg-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="Шинэ 8 оронтой дугаар" required />
+      <form id="register-form" class="hidden">
+        <div class="phone-input-group">
+          <span class="prefix-box">+976</span>
+          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="Шинэ 8 оронтой дугаар" required />
         </div>
-        <input id="in-reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой шинэ ПИН код" required />
-        <input id="in-reg-pin2" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код давтах" required />
-        <button class="submit-btn" type="submit">Бүртгүүлэх</button>
+        <input id="reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой шинэ ПИН код" required />
+        <input id="reg-pin2" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код давтах" required />
+        <button class="btn-grad" type="submit">Бүртгэл үүсгэх</button>
       </form>
 
-      <div id="err-msg" class="err-box"></div>
+      <div id="auth-err" class="auth-alert"></div>
     </div>
   </div>
 
-  <!-- ================= ҮНДСЭН ХУУДАС ================= -->
-  <div id="site-view" class="hidden">
-    <header class="header">
-      <div class="brand" onclick="window.scrollTo({top:0, behavior:'smooth'})">Kino991</div>
-      <div class="header-right">
-        <button id="search-toggle" class="icon-circle" type="button" title="Хайх">🔍</button>
-        <div id="profile-pill" class="profile-pill" title="Дарж гарах">
-          <span id="profile-code" class="profile-badge">07</span>
-          <span id="profile-name">97696921007</span>
+  <!-- ================= MAIN APP ================= -->
+  <div id="app-screen" class="hidden">
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="nav-brand" onclick="window.scrollTo({top:0, behavior:'smooth'})">✦ Kino991</div>
+        <div class="nav-controls">
+          <button id="search-btn" class="icon-btn" type="button" title="Хайх">🔍</button>
+          <div id="user-chip" class="user-chip" title="Дарж гарах">
+            <span id="user-badge" class="user-dot">07</span>
+            <span id="user-phone">97696921007</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subbar">
+        <div class="filter-row">
+          <button class="chip active" data-cat="all" type="button">Бүх кино</button>
+          <button class="chip" data-cat="featured" type="button">Онцлох</button>
+          <button class="chip" data-cat="action" type="button">Action</button>
+        </div>
+        <div id="search-box-wrap" class="hidden">
+          <input id="search-input" type="search" placeholder="Киноны нэрээр хайх..." />
         </div>
       </div>
     </header>
 
-    <div id="search-drawer" class="search-drawer hidden">
-      <input id="search-box" type="search" placeholder="Кино хайх..." />
-    </div>
+    <main class="container">
+      <!-- HERO SHOWCASE -->
+      <section class="hero-card">
+        <span class="hero-kicker" id="vip-status-pill">● Энгийн эрх</span>
+        <h2 class="hero-title">Шинэ бүтээлүүд &amp; Адал явдалт цуврал</h2>
+        <p class="hero-desc">16:9 тоглуулагчаар кинонуудаа үзэж, өөрийн үзэлтийн явцаа хадгалаарай.</p>
+        <div class="hero-actions">
+          <button id="hero-watch-btn" class="btn-play-hero" type="button">▶ Шууд үзэх</button>
+          <button class="btn-ghost" type="button" onclick="document.getElementById('plans-sec').scrollIntoView({behavior:'smooth'})">Багц харах</button>
+        </div>
+      </section>
 
-    <main class="wrap">
-      <section id="player-card" class="player-card hidden">
-        <div class="player-top">
+      <!-- 16:9 PLAYER -->
+      <section id="player-sec" class="player-card hidden">
+        <div class="player-header">
           <div>
-            <strong id="player-title"></strong>
-            <div id="player-meta" style="font-size:12px; color:#94a3b8;"></div>
+            <strong id="now-title"></strong>
+            <div id="now-sub" style="font-size:12px; color:var(--muted);"></div>
           </div>
-          <button id="player-close" class="mini-btn" type="button">Хаах</button>
+          <button id="close-player" class="btn-ghost" style="padding:7px 12px;" type="button">Хаах</button>
         </div>
-        <div id="player-frame" class="ratio-16-9"></div>
+        <div id="player-container" class="player-16-9"></div>
       </section>
 
+      <!-- MOVIE CATALOG -->
       <section>
-        <div id="featured-grid" class="grid-2"></div>
-      </section>
-
-      <section class="banner-vip">
-        <button class="banner-cta vip-trigger" type="button">
-          <span>👑 VIP</span>
-          <span>30 хоногийн багц — 12,000₮</span>
-        </button>
-      </section>
-
-      <section>
-        <div class="section-head">
-          <h3>Action</h3>
-          <span id="action-total"></span>
+        <div class="sec-head">
+          <h2 id="catalog-heading">Кино сан</h2>
+          <span id="catalog-count"></span>
         </div>
-        <div id="action-grid" class="grid-2"></div>
-        <div id="vip-msg" class="feedback"></div>
+        <div id="movies-grid" class="movies-grid"></div>
       </section>
 
-      <section class="panel">
+      <!-- PLANS -->
+      <section id="plans-sec">
+        <div class="sec-head">
+          <h2>Гишүүнчлэлийн багц</h2>
+          <span>Хязгааргүй үзэх эрх</span>
+        </div>
+        <div class="plans-row">
+          <div class="plan-box">
+            <div>
+              <strong>30 хоног</strong>
+              <div class="plan-amt" style="margin-top:4px;">14,900₮</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">1 сарын эрх</div>
+            </div>
+            <button class="m-btn primary plan-choose" data-plan="30 хоног (14,900₮)" type="button">Сонгох</button>
+          </div>
+
+          <div class="plan-box highlight">
+            <div>
+              <strong>90 хоног</strong>
+              <div class="plan-amt" style="margin-top:4px;">24,900₮</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">3 сарын эрх • Хэмнэлттэй</div>
+            </div>
+            <button class="m-btn primary plan-choose" data-plan="90 хоног (24,900₮)" type="button">Сонгох</button>
+          </div>
+
+          <div class="plan-box">
+            <div>
+              <strong>365 хоног</strong>
+              <div class="plan-amt" style="margin-top:4px;">64,900₮</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">1 жилийн бүтэн эрх</div>
+            </div>
+            <button class="m-btn primary plan-choose" data-plan="365 хоног (64,900₮)" type="button">Сонгох</button>
+          </div>
+        </div>
+        <div id="plan-note" class="note-line"></div>
+      </section>
+
+      <!-- ADVENTURE / PROGRESS -->
+      <section class="card-panel">
         <strong style="font-size:14.5px;">🧭 Миний кино адал явдал</strong>
-        <p id="adv-status" style="font-size:12.5px; color:#94a3b8; margin:6px 0 10px;">Явц тэмдэглэгдээгүй байна.</p>
-        <div class="form-cols">
-          <input id="adv-ep-in" type="text" placeholder="Анги (жнь: 4-р анги)" style="margin-top:0;" />
-          <input id="adv-pct-in" type="number" min="0" max="100" placeholder="Явц % (0-100)" style="margin-top:0;" />
+        <p id="adv-summary" style="font-size:12.5px; color:var(--muted); margin:6px 0 10px;">Одоогоор явц тэмдэглэгдээгүй байна.</p>
+        <div class="grid-cols">
+          <input id="adv-ep" type="text" placeholder="Анги / Бүлэг (жнь: 2-р анги)" style="margin-top:0;" />
+          <input id="adv-pct" type="number" min="0" max="100" placeholder="Явц % (0-100)" style="margin-top:0;" />
         </div>
-        <input id="adv-note-in" type="text" placeholder="Адал явдлын тэмдэглэл..." />
-        <button id="adv-save" class="mini-btn" type="button" style="margin-top:10px;">Хадгалах</button>
+        <input id="adv-note" type="text" placeholder="Адал явдлын тэмдэглэл..." />
+        <button id="adv-save" class="btn-ghost" style="margin-top:10px; padding:8px 14px;" type="button">Явц хадгалах</button>
       </section>
 
-      <section id="admin-panel" class="panel hidden">
-        <strong style="font-size:14.5px;">🛠️ Кино нэмэх</strong>
+      <!-- ADMIN ADD MOVIE -->
+      <section id="admin-sec" class="card-panel hidden">
+        <strong style="font-size:14.5px;">🛠️ Шинэ кино нэмэх</strong>
         <form id="admin-form">
-          <div class="form-cols">
-            <input id="m-title" type="text" placeholder="Киноны нэр" required />
-            <select id="m-tag">
-              <option value="Хэлтэй">Хэлтэй</option>
-              <option value="Хадмал">Хадмал</option>
+          <div class="grid-cols">
+            <input id="in-title" type="text" placeholder="Киноны нэр" required />
+            <select id="in-cat">
+              <option value="featured">Онцлох</option>
+              <option value="action">Action</option>
             </select>
-            <input id="m-views" type="number" placeholder="Үзсэн тоо" />
-            <input id="m-price" type="text" placeholder="Үнэ (жнь: 4,000₮)" />
-            <input id="m-old" type="text" placeholder="Хуучин үнэ (жнь: 6,000₮)" />
-            <input id="m-url" type="url" placeholder="Видео эсвэл Streamable холбоос" required />
+            <input id="in-tag" type="text" placeholder="Тэмдэг (жнь: 16:9 / HD)" />
+            <input id="in-views" type="number" placeholder="Үзсэн тоо" />
+            <input id="in-price" type="text" placeholder="Үнэ (жнь: 4,000₮)" />
+            <input id="in-url" type="url" placeholder="Streamable эсвэл .mp4 холбоос" required />
           </div>
-          <input id="m-poster" type="url" placeholder="Постер зургийн холбоос" />
-          <button type="submit" class="submit-btn">+ Нэмэх</button>
+          <input id="in-poster" type="url" placeholder="Постер зургийн холбоос" />
+          <button class="btn-grad" type="submit">+ Жагсаалтад нэмэх</button>
         </form>
-        <div id="admin-feedback" class="feedback"></div>
+        <div id="admin-note" class="note-line"></div>
       </section>
     </main>
   </div>
@@ -663,171 +775,113 @@
     const ADMIN_EMAIL = "tt3776444@gmail.com";
     const AUTH_DOMAIN = "kino991.mn";
 
-    const STARTER_TITLES = [
+    const DEFAULT_CATALOG = [
       {
-        id: "t1",
-        zone: "featured",
-        tag: "Хэлтэй",
-        title: "Дахин төрөхдөө чөтгөрийн илд...",
+        id: "k1",
+        cat: "featured",
+        tag: "Онцлох",
+        title: "Сүүдрийн Хил хязгаар",
         views: 2155,
-        oldPrice: "6,000₮",
         price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=70",
+        poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=70",
         url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
       },
       {
-        id: "t2",
-        zone: "featured",
-        tag: "Хэлтэй",
-        title: "Хаягдсан Хөзрийн Бурхан",
+        id: "k2",
+        cat: "featured",
+        tag: "Шинэ",
+        title: "Шөнийн Код",
         views: 3535,
-        oldPrice: "6,000₮",
         price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=70",
+        poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=70",
         url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
       },
       {
-        id: "t3",
-        zone: "featured",
-        tag: "Хэлтэй",
-        title: "Лууг номхруулсан бүсгүй",
-        views: 2440,
-        oldPrice: "6,000₮",
+        id: "k3",
+        cat: "action",
+        tag: "Action",
+        title: "Хурдны Хэмнэл",
+        views: 1373,
         price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=70",
+        poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=70",
         url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
       },
       {
-        id: "t4",
-        zone: "action",
-        tag: "Хэлтэй",
-        title: "Элит алуурчны сэрэлт",
-        views: 219,
-        oldPrice: "6,000₮",
+        id: "k4",
+        cat: "action",
+        tag: "Action",
+        title: "Нууц Дохио",
+        views: 842,
         price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=70",
+        poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=70",
         url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-      },
-      {
-        id: "t5",
-        zone: "action",
-        tag: "Хадмал",
-        title: "Урвалтын үнэ",
-        views: 359,
-        oldPrice: "",
-        price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=70",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-      },
-      {
-        id: "t6",
-        zone: "action",
-        tag: "Хэлтэй",
-        title: "Дахин Төрсөн Мафийн Хатан",
-        views: 321,
-        oldPrice: "6,000₮",
-        price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=600&q=70",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
-      },
-      {
-        id: "t7",
-        zone: "action",
-        tag: "Хэлтэй",
-        title: "Түүнийг SSS зэрэглэл гэж мэдээгүй",
-        views: 1373,
-        oldPrice: "6,000₮",
-        price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=70",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"
-      },
-      {
-        id: "t8",
-        zone: "action",
-        tag: "Хэлтэй",
-        title: "Рентген хараатай бүсгүй",
-        views: 290,
-        oldPrice: "",
-        price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=70",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
-      },
-      {
-        id: "t9",
-        zone: "action",
-        tag: "Хэлтэй",
-        title: "Шулмын сэрэлт",
-        views: 148,
-        oldPrice: "",
-        price: "4,000₮",
-        poster: "https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?auto=format&fit=crop&w=600&q=70",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
       }
     ];
 
-    let activeUser = null;
-    let queryText = "";
+    let sessionUser = null;
+    let selectedCat = "all";
+    let searchTerm = "";
 
-    const authView = document.getElementById("auth-view");
-    const siteView = document.getElementById("site-view");
-    const errBox = document.getElementById("err-msg");
-    const switchLogin = document.getElementById("switch-login");
-    const switchRegister = document.getElementById("switch-register");
-    const formLogin = document.getElementById("form-login");
-    const formRegister = document.getElementById("form-register");
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const authErr = document.getElementById("auth-err");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
 
-    function showErr(text) {
-      errBox.textContent = text;
-      errBox.style.display = "block";
+    function showErr(msg) {
+      authErr.textContent = msg;
+      authErr.style.display = "block";
     }
-    function hideErr() {
-      errBox.textContent = "";
-      errBox.style.display = "none";
+    function clearErr() {
+      authErr.textContent = "";
+      authErr.style.display = "none";
     }
 
-    switchLogin.addEventListener("click", () => {
-      hideErr();
-      switchLogin.classList.add("active");
-      switchRegister.classList.remove("active");
-      formLogin.classList.remove("hidden");
-      formRegister.classList.add("hidden");
-      document.getElementById("auth-heading").textContent = "Нэвтрэх";
-      document.getElementById("auth-caption").textContent = "8 оронтой дугаар + 4 оронтой ПИН эсвэл Google-ээр орно уу.";
+    tabLogin.addEventListener("click", () => {
+      clearErr();
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+      document.getElementById("auth-title").textContent = "Тавтай морил";
+      document.getElementById("auth-sub").textContent = "8 оронтой утасны дугаар + 4 оронтой ПИН эсвэл Google-ээр нэвтэрнэ үү.";
     });
 
-    switchRegister.addEventListener("click", () => {
-      hideErr();
-      switchRegister.classList.add("active");
-      switchLogin.classList.remove("active");
-      formRegister.classList.remove("hidden");
-      formLogin.classList.add("hidden");
-      document.getElementById("auth-heading").textContent = "Бүртгүүлэх";
-      document.getElementById("auth-caption").textContent = "Шинэ бүртгэл үүсгэхийн тулд дугаар ба 4 оронтой ПИН оруулна уу.";
+    tabRegister.addEventListener("click", () => {
+      clearErr();
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+      document.getElementById("auth-title").textContent = "Шинэ бүртгэл";
+      document.getElementById("auth-sub").textContent = "Дугаар болон 4 оронтой ПИН кодоо тохируулна уу.";
     });
 
-    ["in-login-phone", "in-reg-phone"].forEach((id) => {
+    ["login-phone", "reg-phone"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 8); });
     });
-    ["in-login-pin", "in-reg-pin", "in-reg-pin2"].forEach((id) => {
+    ["login-pin", "reg-pin", "reg-pin2"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 4); });
     });
 
-    function getPhone8(v) {
+    function toPhone8(v) {
       const d = (v || "").replace(/\D/g, "");
       return d.length === 8 ? d : null;
     }
-    function getPin4(v) {
+    function toPin4(v) {
       const d = (v || "").replace(/\D/g, "");
       return d.length === 4 ? d : null;
     }
-    function buildAccount(p8, pin4) {
+    function makeCreds(p8, pin4) {
       return { email: `${p8}@${AUTH_DOMAIN}`, password: `k991_${pin4}_pin` };
     }
 
     document.getElementById("google-btn").addEventListener("click", async () => {
-      hideErr();
+      clearErr();
       try {
         await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       } catch (e) {
@@ -835,82 +889,99 @@
       }
     });
 
-    formLogin.addEventListener("submit", async (e) => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      hideErr();
-      const p8 = getPhone8(document.getElementById("in-login-phone").value);
-      const pin = getPin4(document.getElementById("in-login-pin").value);
+      clearErr();
+      const p8 = toPhone8(document.getElementById("login-phone").value);
+      const pin = toPin4(document.getElementById("login-pin").value);
       if (!p8 || !pin) return showErr("8 оронтой дугаар болон 4 оронтой ПИН кодоо зөв оруулна уу.");
-      const acc = buildAccount(p8, pin);
+      const c = makeCreds(p8, pin);
       try {
-        await auth.signInWithEmailAndPassword(acc.email, acc.password);
+        await auth.signInWithEmailAndPassword(c.email, c.password);
       } catch {
         showErr("Дугаар эсвэл 4 оронтой ПИН код буруу байна.");
       }
     });
 
-    formRegister.addEventListener("submit", async (e) => {
+    registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      hideErr();
-      const p8 = getPhone8(document.getElementById("in-reg-phone").value);
-      const pin = getPin4(document.getElementById("in-reg-pin").value);
-      const pin2 = getPin4(document.getElementById("in-reg-pin2").value);
+      clearErr();
+      const p8 = toPhone8(document.getElementById("reg-phone").value);
+      const pin = toPin4(document.getElementById("reg-pin").value);
+      const pin2 = toPin4(document.getElementById("reg-pin2").value);
       if (!p8 || !pin) return showErr("8 оронтой дугаар болон 4 оронтой ПИН код оруулна уу.");
       if (pin !== pin2) return showErr("Давтсан 4 оронтой ПИН код таарахгүй байна.");
-      const acc = buildAccount(p8, pin);
+      const c = makeCreds(p8, pin);
       try {
-        await auth.createUserWithEmailAndPassword(acc.email, acc.password);
+        await auth.createUserWithEmailAndPassword(c.email, c.password);
       } catch (err) {
         showErr(err.code === "auth/email-already-in-use"
-          ? "Энэ дугаар бүртгэлтэй байна. 'Нэвтрэх' хэсгээр орно уу."
-          : "Бүртгүүлэхэд алдаа гарлаа: " + err.message);
+          ? "Энэ дугаар бүртгэлтэй байна. 'Нэвтрэх' таб руу орно уу."
+          : "Бүртгүүлэх алдаа: " + err.message);
       }
     });
 
-    document.getElementById("profile-pill").addEventListener("click", async () => {
-      if (confirm("Гарах уу?")) {
-        await auth.signOut();
-      }
+    document.getElementById("user-chip").addEventListener("click", async () => {
+      if (confirm("Системээс гарах уу?")) await auth.signOut();
     });
 
-    document.getElementById("search-toggle").addEventListener("click", () => {
-      const d = document.getElementById("search-drawer");
-      d.classList.toggle("hidden");
-      if (!d.classList.contains("hidden")) document.getElementById("search-box").focus();
+    document.getElementById("search-btn").addEventListener("click", () => {
+      const wrap = document.getElementById("search-box-wrap");
+      wrap.classList.toggle("hidden");
+      if (!wrap.classList.contains("hidden")) document.getElementById("search-input").focus();
     });
 
-    document.getElementById("search-box").addEventListener("input", (e) => {
-      queryText = e.target.value.trim().toLowerCase();
-      paintCatalog();
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      renderCatalog();
     });
 
-    function loadTitles() {
-      const raw = localStorage.getItem("kino991_titles_v3");
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedCat = chip.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    function getCatalog() {
+      const raw = localStorage.getItem("kino991_modern_v1");
       if (!raw) {
-        localStorage.setItem("kino991_titles_v3", JSON.stringify(STARTER_TITLES));
-        return STARTER_TITLES;
+        localStorage.setItem("kino991_modern_v1", JSON.stringify(DEFAULT_CATALOG));
+        return DEFAULT_CATALOG;
       }
-      try { return JSON.parse(raw); } catch { return STARTER_TITLES; }
+      try { return JSON.parse(raw); } catch { return DEFAULT_CATALOG; }
     }
-    function saveTitles(list) {
-      localStorage.setItem("kino991_titles_v3", JSON.stringify(list));
-    }
-
-    function hasVip() {
-      return activeUser && localStorage.getItem(`kino991_vip_${activeUser.uid}`) === "1";
-    }
-    function grantVip() {
-      if (!activeUser) return;
-      localStorage.setItem(`kino991_vip_${activeUser.uid}`, "1");
-      document.getElementById("vip-msg").textContent = "✓ VIP 30 хоногийн эрх идэвхжлээ.";
-      paintCatalog();
+    function saveCatalog(list) {
+      localStorage.setItem("kino991_modern_v1", JSON.stringify(list));
     }
 
-    document.querySelectorAll(".vip-trigger").forEach((el) => {
-      el.addEventListener("click", () => grantVip());
+    function getActivePlanLabel() {
+      if (!sessionUser) return null;
+      return localStorage.getItem(`kino991_sub_${sessionUser.uid}`);
+    }
+    function setActivePlanLabel(label) {
+      if (!sessionUser) return;
+      localStorage.setItem(`kino991_sub_${sessionUser.uid}`, label);
+      renderVipPill();
+      renderCatalog();
+    }
+    function renderVipPill() {
+      const pill = document.getElementById("vip-status-pill");
+      const p = getActivePlanLabel();
+      pill.textContent = p ? `✦ Идэвхтэй багц: ${p}` : "● Энгийн эрх";
+    }
+
+    document.querySelectorAll(".plan-choose").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const label = btn.dataset.plan;
+        setActivePlanLabel(label);
+        document.getElementById("plan-note").textContent = `✓ ${label} идэвхжлээ.`;
+      });
     });
 
-    function mediaMarkup(url) {
+    function playerSourceHtml(url) {
       const u = (url || "").trim();
       const sm = u.match(/streamable\.com\/(?:e\/)?([a-zA-Z0-9]+)/);
       if (sm) {
@@ -919,142 +990,115 @@
       return `<video src="${u}" controls autoplay playsinline></video>`;
     }
 
-    window.watchTitle = function(id) {
-      const list = loadTitles();
+    window.playById = function(id) {
+      const list = getCatalog();
       const item = list.find((x) => x.id === id);
       if (!item) return;
 
       item.views = (Number(item.views) || 0) + 1;
-      saveTitles(list);
+      saveCatalog(list);
 
-      document.getElementById("player-card").classList.remove("hidden");
-      document.getElementById("player-title").textContent = item.title;
-      document.getElementById("player-meta").textContent = `${item.tag} • ${item.views.toLocaleString()} үзсэн`;
-      document.getElementById("player-frame").innerHTML = mediaMarkup(item.url);
+      document.getElementById("player-sec").classList.remove("hidden");
+      document.getElementById("now-title").textContent = item.title;
+      document.getElementById("now-sub").textContent = `${item.tag || "HD"} • ${item.views.toLocaleString()} үзсэн`;
+      document.getElementById("player-container").innerHTML = playerSourceHtml(item.url);
 
-      const adv = loadAdv();
+      const adv = getAdv();
       adv.lastMovie = item.title;
       saveAdv(adv);
-      paintAdv();
+      renderAdv();
 
-      paintCatalog();
-      document.getElementById("player-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      renderCatalog();
+      document.getElementById("player-sec").scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    window.buyTitle = function(id) {
-      grantVip();
-      watchTitle(id);
+    window.unlockAndPlay = function(id) {
+      if (!getActivePlanLabel()) {
+        setActivePlanLabel("30 хоног (14,900₮)");
+      }
+      playById(id);
     };
 
-    window.dropTitle = function(id) {
-      saveTitles(loadTitles().filter((x) => x.id !== id));
-      paintCatalog();
+    window.removeById = function(id) {
+      saveCatalog(getCatalog().filter((x) => x.id !== id));
+      renderCatalog();
     };
 
-    function cardTemplate(item, isAdmin, vip) {
-      const countText = Number(item.views || 0).toLocaleString();
-      return `
-        <article class="movie-card">
-          <div class="poster-box" onclick="watchTitle('${item.id}')">
-            <span class="tag-chip">${item.tag || "Хэлтэй"}</span>
-            <img src="${item.poster || 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=70'}" alt="${item.title}" />
-          </div>
-          <div class="card-meta">
-            <h4 class="card-title">${item.title}</h4>
-            <div class="views-line">
-              <span class="red-dot"></span>
-              <span>${countText} үзсэн</span>
-            </div>
-            <div class="bottom-row">
-              <div>
-                ${item.oldPrice ? `<div class="strike-price">${item.oldPrice}</div>` : ""}
-                <div class="sale-price">${item.price || "4,000₮"}</div>
-              </div>
-              <button class="pay-btn ${vip ? 'open-btn' : ''}" type="button" onclick="${vip ? `watchTitle('${item.id}')` : `buyTitle('${item.id}')`}">
-                ${vip ? "▶ Үзэх" : "▭ Төлбөр"}
-              </button>
-            </div>
-            ${isAdmin ? `<button class="del-btn" type="button" onclick="dropTitle('${item.id}')">Устгах</button>` : ""}
-          </div>
-        </article>
-      `;
-    }
+    document.getElementById("hero-watch-btn").addEventListener("click", () => {
+      const list = getCatalog();
+      if (list[0]) playById(list[0].id);
+    });
 
-    function paintCatalog() {
-      const isAdmin = activeUser && (activeUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      const vip = hasVip();
-      let list = loadTitles();
-      if (queryText) {
-        list = list.filter((x) => (x.title || "").toLowerCase().includes(queryText));
+    function renderCatalog() {
+      const isAdmin = sessionUser && (sessionUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const unlocked = Boolean(getActivePlanLabel());
+      let list = getCatalog();
+
+      if (selectedCat !== "all") {
+        list = list.filter((x) => x.cat === selectedCat);
+      }
+      if (searchTerm) {
+        list = list.filter((x) => (x.title || "").toLowerCase().includes(searchTerm));
       }
 
-      const featured = list.filter((x) => x.zone === "featured");
-      const actionList = list.filter((x) => x.zone !== "featured");
-
-      const vipSlot = `
-        <article class="vip-box">
-          <div style="font-size:28px; line-height:1; margin-top:6px;">👑</div>
-          <div class="vip-title">ЗӨВХӨН VIP<br/>ТА</div>
-          <div style="font-size:11px; color:#94a3b8; line-height:1.3;">30 хоногийн хугацаанд хязгааргүй үзээрэй</div>
-          <div class="vip-cost">12,000₮ <small>/ 30 хоног</small></div>
-          <button class="vip-join-btn vip-trigger" type="button">✦ VIP гишүүн болох</button>
+      document.getElementById("catalog-count").textContent = `${list.length} кино`;
+      document.getElementById("movies-grid").innerHTML = list.map((m) => `
+        <article class="m-card">
+          <div class="m-thumb" onclick="playById('${m.id}')">
+            <span class="m-pill">${m.tag || "HD"}</span>
+            <img src="${m.poster || 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=70'}" alt="${m.title}" />
+          </div>
+          <div class="m-body">
+            <h3 class="m-title">${m.title}</h3>
+            <div class="m-meta">${Number(m.views || 0).toLocaleString()} үзсэн</div>
+            <div class="m-footer">
+              <span class="m-price">${m.price || "4,000₮"}</span>
+              <button class="m-btn ${unlocked ? 'unlocked' : 'primary'}" type="button" onclick="${unlocked ? `playById('${m.id}')` : `unlockAndPlay('${m.id}')`}">
+                ${unlocked ? "▶ Үзэх" : "Нээх"}
+              </button>
+            </div>
+            ${isAdmin ? `<button class="m-del" type="button" onclick="removeById('${m.id}')">Устгах</button>` : ""}
+          </div>
         </article>
-      `;
-
-      let topMarkup = "";
-      if (featured[0]) topMarkup += cardTemplate(featured[0], isAdmin, vip);
-      if (featured[1]) topMarkup += cardTemplate(featured[1], isAdmin, vip);
-      if (!queryText) topMarkup += vipSlot;
-      featured.slice(2).forEach((x) => { topMarkup += cardTemplate(x, isAdmin, vip); });
-
-      document.getElementById("featured-grid").innerHTML = topMarkup;
-      document.querySelectorAll("#featured-grid .vip-trigger").forEach((el) => {
-        el.addEventListener("click", () => grantVip());
-      });
-
-      document.getElementById("action-total").textContent = `${actionList.length} кино`;
-      document.getElementById("action-grid").innerHTML = actionList
-        .map((x) => cardTemplate(x, isAdmin, vip))
-        .join("");
+      `).join("");
     }
 
-    document.getElementById("player-close").addEventListener("click", () => {
-      document.getElementById("player-frame").innerHTML = "";
-      document.getElementById("player-card").classList.add("hidden");
+    document.getElementById("close-player").addEventListener("click", () => {
+      document.getElementById("player-container").innerHTML = "";
+      document.getElementById("player-sec").classList.add("hidden");
     });
 
     document.getElementById("admin-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const title = document.getElementById("m-title").value.trim();
-      const tag = document.getElementById("m-tag").value;
-      const views = Number(document.getElementById("m-views").value) || 0;
-      const price = document.getElementById("m-price").value.trim() || "4,000₮";
-      const oldPrice = document.getElementById("m-old").value.trim();
-      const url = document.getElementById("m-url").value.trim();
-      const poster = document.getElementById("m-poster").value.trim();
+      const title = document.getElementById("in-title").value.trim();
+      const cat = document.getElementById("in-cat").value;
+      const tag = document.getElementById("in-tag").value.trim() || "HD";
+      const views = Number(document.getElementById("in-views").value) || 0;
+      const price = document.getElementById("in-price").value.trim() || "4,000₮";
+      const url = document.getElementById("in-url").value.trim();
+      const poster = document.getElementById("in-poster").value.trim();
 
-      const list = loadTitles();
-      list.push({
-        id: "t-" + Date.now(),
-        zone: "action",
+      const list = getCatalog();
+      list.unshift({
+        id: "k-" + Date.now(),
+        cat,
         tag,
         title,
         views,
-        oldPrice,
         price,
         url,
         poster
       });
-      saveTitles(list);
-      paintCatalog();
+      saveCatalog(list);
+      renderCatalog();
       e.target.reset();
-      document.getElementById("admin-feedback").textContent = `✓ "${title}" нэмэгдлээ.`;
+      document.getElementById("admin-note").textContent = `✓ "${title}" нэмэгдлээ.`;
     });
 
     function advKey() {
-      return `kino991_adv_${activeUser ? activeUser.uid : "guest"}`;
+      return `kino991_adv_m_${sessionUser ? sessionUser.uid : "guest"}`;
     }
-    function loadAdv() {
+    function getAdv() {
       try {
         return JSON.parse(localStorage.getItem(advKey())) || { lastMovie: "—", ep: "", pct: 0, note: "" };
       } catch {
@@ -1064,43 +1108,44 @@
     function saveAdv(d) {
       localStorage.setItem(advKey(), JSON.stringify(d));
     }
-    function paintAdv() {
-      const a = loadAdv();
-      document.getElementById("adv-status").textContent =
-        `Сүүлд үзсэн: ${a.lastMovie || "—"} • ${a.pct || 0}% ${a.ep ? "• " + a.ep : ""} ${a.note ? "• " + a.note : ""}`;
-      document.getElementById("adv-ep-in").value = a.ep || "";
-      document.getElementById("adv-pct-in").value = a.pct || "";
-      document.getElementById("adv-note-in").value = a.note || "";
+    function renderAdv() {
+      const a = getAdv();
+      document.getElementById("adv-summary").textContent =
+        `Сүүлд үзсэн: ${a.lastMovie || "—"} • Явц: ${a.pct || 0}% ${a.ep ? "• " + a.ep : ""} ${a.note ? "• " + a.note : ""}`;
+      document.getElementById("adv-ep").value = a.ep || "";
+      document.getElementById("adv-pct").value = a.pct || "";
+      document.getElementById("adv-note").value = a.note || "";
     }
     document.getElementById("adv-save").addEventListener("click", () => {
-      const a = loadAdv();
-      a.ep = document.getElementById("adv-ep-in").value.trim();
-      a.pct = Math.max(0, Math.min(100, Number(document.getElementById("adv-pct-in").value) || 0));
-      a.note = document.getElementById("adv-note-in").value.trim();
+      const a = getAdv();
+      a.ep = document.getElementById("adv-ep").value.trim();
+      a.pct = Math.max(0, Math.min(100, Number(document.getElementById("adv-pct").value) || 0));
+      a.note = document.getElementById("adv-note").value.trim();
       saveAdv(a);
-      paintAdv();
+      renderAdv();
     });
 
     auth.onAuthStateChanged((user) => {
-      activeUser = user;
+      sessionUser = user;
       if (user) {
-        authView.classList.add("hidden");
-        siteView.classList.remove("hidden");
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
 
         const em = user.email || "";
-        const phoneAcct = em.endsWith(`@${AUTH_DOMAIN}`);
-        const num = phoneAcct ? `976${em.split("@")[0]}` : (user.displayName || "VIP");
-        document.getElementById("profile-name").textContent = num;
-        document.getElementById("profile-code").textContent = phoneAcct ? em.slice(0, 2) : "G";
+        const isPhone = em.endsWith(`@${AUTH_DOMAIN}`);
+        const phoneText = isPhone ? `976${em.split("@")[0]}` : (user.displayName || "User");
+        document.getElementById("user-phone").textContent = phoneText;
+        document.getElementById("user-badge").textContent = isPhone ? em.slice(0, 2) : "G";
 
         const isAdmin = em.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-        document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
+        document.getElementById("admin-sec").classList.toggle("hidden", !isAdmin);
 
-        paintCatalog();
-        paintAdv();
+        renderVipPill();
+        renderCatalog();
+        renderAdv();
       } else {
-        siteView.classList.add("hidden");
-        authView.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        authScreen.classList.remove("hidden");
       }
     });
   </script>
