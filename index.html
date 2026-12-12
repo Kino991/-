@@ -1055,7 +1055,7 @@
 
   <script>
     const VERIFY_SS_URL = "https://cheiwljlkfugsgykzdis.supabase.co/functions/v1/verify-ss";
-    const SUPABASE_KEY = "";
+    const SUPABASE_KEY = "sb_publishable_r_dkVwPEcoVi44YO3Jur0w_NpH3VpW0";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA-sr54hpIC2le25TfvQGAc--xkPJeAl7g",
@@ -1352,6 +1352,13 @@
       };
     }
 
+    function getRemainingDays(rec) {
+      if (!rec || !rec.expiresAt) return 0;
+      const diffMs = Number(rec.expiresAt) - Date.now();
+      if (diffMs <= 0) return 0;
+      return Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+    }
+
     function isAccessActive(rec) {
       if (!rec || !rec.code) return false;
       if (rec.expiresAt && Number(rec.expiresAt) <= Date.now()) return false;
@@ -1371,16 +1378,48 @@
       localStorage.setItem(ADMIN_VAULT_PAY_KEY, JSON.stringify(arr));
     }
 
-    function extractJsonFromText(text) {
-      if (!text) return null;
-      const clean = String(text).replace(/```json|```/gi, "").trim();
+    function parseAiVerification(rawText, expectedMemo) {
+      const txt = String(rawText || "");
+      let obj = null;
+
+      const clean = txt.replace(/```json|```/gi, "").trim();
       const match = clean.match(/\{[\s\S]*\}/);
-      if (!match) return null;
-      try {
-        return JSON.parse(match[0]);
-      } catch {
-        return null;
+      if (match) {
+        try {
+          obj = JSON.parse(match[0]);
+        } catch {
+          obj = null;
+        }
       }
+
+      const accountFoundInText = txt.includes("5047186507");
+      const memoFoundInText = expectedMemo
+        ? txt.toUpperCase().includes(expectedMemo.toUpperCase())
+        : true;
+
+      if (obj) {
+        return {
+          accountMatched: Boolean(obj.accountMatched ?? accountFoundInText),
+          amountText: obj.amountText || obj.amount || "",
+          memoText: obj.memoText || obj.memo || "",
+          statusText: obj.statusText || obj.status || "",
+          autoApprove: Boolean(obj.autoApprove ?? (accountFoundInText && memoFoundInText)),
+          reason: obj.reason || ""
+        };
+      }
+
+      if (accountFoundInText && memoFoundInText) {
+        return {
+          accountMatched: true,
+          amountText: "",
+          memoText: expectedMemo,
+          statusText: "амжилттай",
+          autoApprove: true,
+          reason: "Данс болон гүйлгээний утга баримтаас олдлоо."
+        };
+      }
+
+      return null;
     }
 
     function refreshUserAccessUI() {
@@ -1391,20 +1430,20 @@
       const rec = getUserAccessRecord();
       const box = document.getElementById("user-code-display");
       const active = isAccessActive(rec);
+      const remDays = getRemainingDays(rec);
 
       if (rec && rec.code) {
-        const daysInfo = rec.totalDays ? `${rec.totalDays} хоног` : (rec.addedDays ? `+${rec.addedDays} хоног` : "");
         const expText = rec.expiresLabel ? `Дуусах: ${rec.expiresLabel}` : "";
         box.classList.remove("hidden");
         box.innerHTML = `
           <div><strong>Таны эрхийн код:</strong> <span style="color:#34d399; font-size:15px;">${rec.code}</span></div>
           <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">
-            Төлөв: ${active ? "✓ Идэвхтэй" : "⌛ Хугацаа дууссан / Хүлээгдэж буй"} ${daysInfo ? "• " + daysInfo : ""}
+            Төлөв: ${active ? `✓ Идэвхтэй (${remDays} хоног үлдсэн)` : "⌛ Хугацаа дууссан / Хүлээгдэж буй"}
           </div>
           ${expText ? `<div style="font-size:12px; color:#86efac; margin-top:2px;">${expText}</div>` : ""}
         `;
         document.getElementById("active-plan-label").textContent = active
-          ? `${rec.code} (${daysInfo || "Идэвхтэй"})`
+          ? `${rec.code} • ${remDays} хоног`
           : `Код: ${rec.code}`;
       } else {
         box.classList.add("hidden");
@@ -1577,7 +1616,6 @@
       msgEl.textContent = "⏳ Төлбөрийн баримтыг AI-аар шалгаж байна...";
 
       let aiParsed = null;
-      let aiRawText = "";
       let aiError = "";
 
       try {
@@ -1602,8 +1640,7 @@
         if (!res.ok || !data.ok) {
           aiError = data.error || "Edge Function хариу буцаасангүй.";
         } else {
-          aiRawText = data.aiResult || "";
-          aiParsed = extractJsonFromText(aiRawText);
+          aiParsed = parseAiVerification(data.aiResult || "", memoText);
         }
       } catch (err) {
         aiError = err?.message || String(err);
