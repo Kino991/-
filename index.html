@@ -7,14 +7,15 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #0b0d14;
       color: #f4f6fb;
       margin: 0;
       min-height: 100vh;
     }
+    .hidden { display: none !important; }
 
-    /* Нэвтрэх / Бүртгүүлэх дэлгэц */
+    /* ================= AUTH SCREEN ================= */
     .auth-wrapper {
       display: flex;
       justify-content: center;
@@ -22,36 +23,35 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .card {
+    .auth-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: #151823;
-      border: 1px solid #252a3d;
+      border: 1px solid #252b40;
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
     }
-    .brand {
+    .brand-pill {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      background: #22273d;
+      font-weight: 700;
+      background: #222842;
       color: #a5b4fc;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    h2 {
+    .auth-card h2 {
       margin: 0 0 6px;
       font-size: 22px;
     }
-    p.sub {
+    .auth-sub {
       margin: 0 0 18px;
-      color: #949db8;
+      color: #96a0bc;
       font-size: 13.5px;
     }
 
-    /* Google товч */
     .btn-google {
       width: 100%;
       display: flex;
@@ -66,38 +66,31 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
-    .btn-google:hover {
-      background: #f3f4f6;
-    }
+    .btn-google:hover { background: #f3f4f6; }
 
     .divider {
       display: flex;
       align-items: center;
-      text-align: center;
       margin: 18px 0;
-      color: #6b748f;
+      color: #6f7894;
       font-size: 12px;
     }
     .divider::before,
     .divider::after {
       content: "";
       flex: 1;
-      border-bottom: 1px solid #252a3d;
+      border-bottom: 1px solid #252b40;
     }
-    .divider span {
-      padding: 0 10px;
-    }
+    .divider span { padding: 0 10px; }
 
-    /* Нэвтрэх / Бүртгүүлэх таб */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: #0e111a;
       padding: 4px;
       border-radius: 10px;
-      border: 1px solid #23283a;
+      border: 1px solid #23283c;
       margin-bottom: 14px;
     }
     .tab-btn {
@@ -105,7 +98,7 @@
       border: none;
       border-radius: 8px;
       background: transparent;
-      color: #8f98b3;
+      color: #939cb8;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
@@ -122,27 +115,28 @@
     }
     .phone-prefix {
       padding: 11px 12px;
-      background: #1b2030;
-      border: 1px solid #2b324a;
+      background: #1c2235;
+      border: 1px solid #2c344d;
       border-right: none;
       border-radius: 10px 0 0 10px;
       color: #c7d2fe;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       user-select: none;
     }
-    input {
+    input, textarea, select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #2b324a;
+      border: 1px solid #2c344d;
       background: #0e111a;
       color: #fff;
       font-size: 14px;
       margin-top: 10px;
       outline: none;
+      font-family: inherit;
     }
-    input:focus {
+    input:focus, textarea:focus, select:focus {
       border-color: #6366f1;
     }
     .phone-row input {
@@ -150,20 +144,41 @@
       border-radius: 0 10px 10px 0;
     }
 
-    .btn-submit {
+    .btn-primary {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
       border: none;
       background: #4f46e5;
       color: #fff;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       margin-top: 14px;
     }
-    .btn-submit:hover {
-      background: #4338ca;
+    .btn-primary:hover { background: #4338ca; }
+
+    .btn-secondary {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid #303854;
+      background: #1e2438;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #272f48; }
+
+    .btn-danger {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #692937;
+      background: #351921;
+      color: #fda4af;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .error-msg {
@@ -171,54 +186,229 @@
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 9px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.38);
       color: #fca5a5;
       font-size: 13px;
       line-height: 1.4;
     }
-    .hidden {
-      display: none !important;
-    }
 
-    /* Үндсэн вэбсайтын дээд хэсэг */
+    /* ================= MAIN APP ================= */
     .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       padding: 14px 20px;
-      background: #141722;
-      border-bottom: 1px solid #23283a;
+      background: rgba(18, 22, 34, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #23293e;
     }
-    .nav-user {
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo-text {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .plan-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+    .plan-badge.active-plan {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .admin-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #4f46e5;
+      color: #fff;
+    }
+    .nav-right {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 13.5px;
-      color: #cbd5e1;
-    }
-    .admin-pill {
-      background: #4f46e5;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .btn-logout {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid #3f242c;
-      background: #29161c;
-      color: #fda4af;
+      flex-wrap: wrap;
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
     }
-    .main-content {
-      max-width: 1100px;
+
+    .container {
+      max-width: 1160px;
       margin: 0 auto;
       padding: 20px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .section-card {
+      background: #141824;
+      border: 1px solid #23293e;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .muted {
+      color: #949db8;
+      font-size: 13px;
+    }
+
+    /* 16:9 Player */
+    .player-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080a10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #262d45;
+      position: relative;
+    }
+    .player-box iframe,
+    .player-box video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .player-placeholder {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      color: #8f98b3;
+    }
+
+    /* Adventure / Progress tracker */
+    .adventure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .adventure-item {
+      background: #0e121c;
+      border: 1px solid #22283d;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #1c2234;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Movie Grid */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .movie-card {
+      background: #0e121c;
+      border: 1px solid #22283d;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .movie-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #181e30;
+      display: block;
+    }
+    .movie-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .movie-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .movie-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* Plans */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .plan-card {
+      background: #0e121c;
+      border: 1px solid #252c44;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .plan-card.featured {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+    .plan-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #a5b4fc;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .toast {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #6ee7b7;
+      min-height: 18px;
     }
   </style>
 
@@ -229,14 +419,13 @@
 </head>
 <body>
 
-  <!-- 1. НЭВТРЭХ & БҮРТГҮҮЛЭХ ХЭСЭГ -->
+  <!-- ================= 1. НЭВТРЭХ & БҮРТГҮҮЛЭХ ================= -->
   <div id="auth-screen" class="auth-wrapper">
-    <div class="card">
-      <div class="brand">Кино үзэцгээе</div>
-      <h2 id="form-title">Нэвтрэх</h2>
-      <p class="sub" id="form-sub">Утасны дугаар эсвэл Google-ээр нэвтэрнэ үү.</p>
+    <div class="auth-card">
+      <div class="brand-pill">Кино үзэцгээе • Kino991</div>
+      <h2 id="auth-title">Нэвтрэх</h2>
+      <p class="auth-sub" id="auth-sub">8 оронтой утасны дугаар + 4 оронтой ПИН эсвэл Google-ээр орно уу.</p>
 
-      <!-- Google логотой товч -->
       <button id="google-login-btn" class="btn-google" type="button">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -247,9 +436,8 @@
         <span>Google-ээр нэвтрэх</span>
       </button>
 
-      <div class="divider"><span>эсвэл</span></div>
+      <div class="divider"><span>эсвэл дугаар + 4 оронтой ПИН</span></div>
 
-      <!-- Тусдаа Нэвтрэх / Бүртгүүлэх шилжүүлэгч -->
       <div class="tabs">
         <button id="tab-login" class="tab-btn active" type="button">Нэвтрэх</button>
         <button id="tab-register" class="tab-btn" type="button">Бүртгүүлэх</button>
@@ -259,42 +447,145 @@
       <form id="login-form">
         <div class="phone-row">
           <span class="phone-prefix">+976</span>
-          <input id="login-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="Утасны дугаар (8 орон)" required />
+          <input id="login-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" required />
         </div>
-        <input id="login-password" type="password" placeholder="Нууц үг" required />
-        <button class="btn-submit" type="submit">Нэвтрэх</button>
+        <input id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код" required />
+        <button class="btn-primary" type="submit">Нэвтрэх</button>
       </form>
 
-      <!-- БҮРТГҮҮЛЭХ ТУСДАА ФОРМ -->
+      <!-- БҮРТГҮҮЛЭХ ФОРМ -->
       <form id="register-form" class="hidden">
         <div class="phone-row">
           <span class="phone-prefix">+976</span>
-          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="Шинэ утасны дугаар (8 орон)" required />
+          <input id="reg-phone" type="tel" inputmode="numeric" maxlength="8" placeholder="Шинэ 8 оронтой дугаар" required />
         </div>
-        <input id="reg-password" type="password" placeholder="Шинэ нууц үг (6+ тэмдэгт)" required />
-        <input id="reg-password-confirm" type="password" placeholder="Нууц үгээ давтана уу" required />
-        <button class="btn-submit" type="submit">Бүртгүүлэх</button>
+        <input id="reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой шинэ ПИН код" required />
+        <input id="reg-pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="4 оронтой ПИН код давтах" required />
+        <button class="btn-primary" type="submit">Бүртгүүлэх</button>
       </form>
 
       <div id="auth-error" class="error-msg"></div>
     </div>
   </div>
 
-  <!-- 2. НЭВТЭРСНИЙ ДАРАА ХАРАГДАХ ҮНДСЭН ВЭБСАЙТ -->
+  <!-- ================= 2. ҮНДСЭН ВЭБСАЙТ ================= -->
   <div id="app-screen" class="hidden">
     <header class="navbar">
-      <strong>🎬 Кино үзэцгээе</strong>
-      <div class="nav-user">
-        <span id="user-display"></span>
+      <div class="nav-left">
+        <span class="logo-text">🎬 Кино үзэцгээе</span>
+        <span id="plan-status-badge" class="plan-badge">Багц: Идэвхгүй</span>
         <span id="admin-badge" class="admin-pill hidden">ADMIN</span>
-        <button id="logout-btn" class="btn-logout" type="button">Гарах</button>
+      </div>
+      <div class="nav-right">
+        <span id="user-label" class="muted"></span>
+        <button id="logout-btn" class="btn-danger" type="button">Гарах</button>
       </div>
     </header>
 
-    <main class="main-content">
-      <!-- Энд та өөрийн одоогийн киноны жагсаалт, 16:9 тоглуулагч, QPay багцын (14,900₮ / 24,900₮ / 64,900₮) хэсгээ байрлуулна -->
-      <h3>Тавтай морил!</h3>
-      <p style="color: #949db8;">Энэ хэсэгт таны кино болон багц сунгах хэсэг харагдана.</p>
+    <main class="container">
+      <!-- 16:9 ТОГЛУУЛАГЧ БА КИНО АДАЛ ЯВДАЛ -->
+      <section class="section-card">
+        <h3 class="section-title">
+          <span id="now-playing-title">Кино сонгож үзнэ үү</span>
+          <span id="now-playing-episode" class="muted">16:9 Тоглуулагч</span>
+        </h3>
+
+        <div id="player-box" class="player-box">
+          <div class="player-placeholder">
+            <p style="margin:0 0 6px; font-size:16px; color:#cbd5e1;">16:9 Кино Тоглуулагч</p>
+            <p style="margin:0; font-size:13px;">Доорх жагсаалтаас кино сонгоод үзэх эсвэл адал явдлын явцаа тэмдэглээрэй.</p>
+          </div>
+        </div>
+
+        <div class="adventure-grid">
+          <div class="adventure-item">
+            <strong>🧭 Миний кино адал явдал</strong>
+            <p id="adventure-summary" class="muted" style="margin:6px 0;">Одоогоор тэмдэглэсэн явц алга байна.</p>
+            <div class="progress-bar-wrap">
+              <div id="adventure-progress-bar" class="progress-bar-fill"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#949db8;">
+              <span id="adventure-percent-text">0%</span>
+              <span id="adventure-last-movie">Сүүлийн кино: —</span>
+            </div>
+          </div>
+
+          <div class="adventure-item">
+            <strong>📌 Адал явдлын явц шинэчлэх</strong>
+            <div class="form-grid-2" style="margin-top:6px;">
+              <input id="adv-episode-input" type="text" placeholder="Анги / Бүлэг (жнь: 3-р анги)" style="margin-top:0;" />
+              <input id="adv-percent-input" type="number" min="0" max="100" placeholder="Явц % (0-100)" style="margin-top:0;" />
+            </div>
+            <textarea id="adv-note-input" rows="2" placeholder="Адал явдлын тэмдэглэл (үйл явдал, сонирхолтой хэсэг)..."></textarea>
+            <button id="save-adventure-btn" class="btn-secondary" type="button" style="margin-top:8px;">Явц хадгалах</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- КИНОНЫ ЖАГСААЛТ -->
+      <section class="section-card">
+        <h3 class="section-title">
+          <span>🎞️ Кино &amp; Ангиуд</span>
+          <span class="muted" id="movie-count-text">0 кино</span>
+        </h3>
+        <div id="movie-grid" class="movie-grid"></div>
+      </section>
+
+      <!-- АДМИН: КИНО НЭМЭХ ХЭСЭГ -->
+      <section id="admin-panel" class="section-card hidden">
+        <h3 class="section-title">
+          <span>🛠️ Админ — Шинэ кино нэмэх</span>
+          <span class="muted">Зөвхөн админд харагдана</span>
+        </h3>
+        <form id="add-movie-form">
+          <div class="form-grid-2">
+            <input id="movie-title-input" type="text" placeholder="Киноны нэр (жнь: Солонгос драм - 1-р анги)" required />
+            <input id="movie-ep-input" type="text" placeholder="Анги / Төрөл (жнь: 1-р анги • Уран зөгнөл)" />
+            <input id="movie-url-input" type="url" placeholder="Streamable эсвэл .mp4 холбоос (https://...)" required />
+            <input id="movie-thumb-input" type="url" placeholder="Зургийн холбоос (заавал биш, https://...)" />
+          </div>
+          <textarea id="movie-desc-input" rows="2" placeholder="Киноны товч агуулга / адал явдлын танилцуулга"></textarea>
+          <button type="submit" class="btn-primary">+ Кино жагсаалтад нэмэх</button>
+        </form>
+        <div id="admin-toast" class="toast"></div>
+      </section>
+
+      <!-- БАГЦ СУНГАХ ХЭСЭГ -->
+      <section class="section-card">
+        <h3 class="section-title">
+          <span>💎 Гишүүнчлэлийн багц</span>
+          <span class="muted">Багц сонгож эрхээ идэвхжүүлнэ үү</span>
+        </h3>
+        <div class="plans-grid">
+          <div class="plan-card">
+            <div>
+              <strong>30 хоногийн багц</strong>
+              <div class="plan-price" style="margin-top:6px;">14,900₮</div>
+              <p class="muted" style="margin:6px 0 0;">30 хоног бүх кино, ангиудыг үзэх эрх.</p>
+            </div>
+            <button class="btn-secondary select-plan-btn" data-days="30" data-price="14,900₮" type="button">30 хоног идэвхжүүлэх</button>
+          </div>
+
+          <div class="plan-card featured">
+            <div>
+              <strong>90 хоногийн багц</strong>
+              <div class="plan-price" style="margin-top:6px;">24,900₮</div>
+              <p class="muted" style="margin:6px 0 0;">3 сарын турш тасралтгүй үзэх хэмнэлттэй багц.</p>
+            </div>
+            <button class="btn-primary select-plan-btn" data-days="90" data-price="24,900₮" type="button" style="margin-top:0;">90 хоног идэвхжүүлэх</button>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <strong>365 хоногийн багц</strong>
+              <div class="plan-price" style="margin-top:6px;">64,900₮</div>
+              <p class="muted" style="margin:6px 0 0;">Бүтэн жилийн эрх + шинэ бүтээлүүдэд эрт хандах.</p>
+            </div>
+            <button class="btn-secondary select-plan-btn" data-days="365" data-price="64,900₮" type="button">365 хоног идэвхжүүлэх</button>
+          </div>
+        </div>
+        <div id="plan-toast" class="toast"></div>
+      </section>
     </main>
   </div>
 
@@ -321,129 +612,375 @@
     const ADMIN_EMAIL = "tt3776444@gmail.com";
     const PHONE_DOMAIN = "kino991.mn";
 
+    const DEFAULT_MOVIES = [
+      {
+        id: "demo-1",
+        title: "AI Адал Явдал — 1-р Бүлэг",
+        episode: "1-р анги • Шинжлэх ухаан",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        thumb: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=60",
+        desc: "Шинэ ертөнцийн анхны алхам ба адал явдлын эхлэл."
+      },
+      {
+        id: "demo-2",
+        title: "Нууцлаг Сүлжээ — 2-р Бүлэг",
+        episode: "2-р анги • Триллер",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        thumb: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=60",
+        desc: "Дараагийн шатны сорилт болон нууцын эрэлд."
+      }
+    ];
+
+    let currentUser = null;
+    let activeMovie = null;
+
+    // DOM elements
     const authScreen = document.getElementById("auth-screen");
     const appScreen = document.getElementById("app-screen");
     const authError = document.getElementById("auth-error");
-
     const tabLogin = document.getElementById("tab-login");
     const tabRegister = document.getElementById("tab-register");
     const loginForm = document.getElementById("login-form");
     const registerForm = document.getElementById("register-form");
-    const formTitle = document.getElementById("form-title");
-    const formSub = document.getElementById("form-sub");
+    const authTitle = document.getElementById("auth-title");
+    const authSub = document.getElementById("auth-sub");
 
-    function showError(msg) {
+    function showAuthError(msg) {
       authError.textContent = msg;
       authError.style.display = "block";
     }
-    function clearError() {
+    function clearAuthError() {
       authError.textContent = "";
       authError.style.display = "none";
     }
 
-    // Нэвтрэх / Бүртгүүлэх таб солих
+    // Tabs
     tabLogin.addEventListener("click", () => {
-      clearError();
+      clearAuthError();
       tabLogin.classList.add("active");
       tabRegister.classList.remove("active");
       loginForm.classList.remove("hidden");
       registerForm.classList.add("hidden");
-      formTitle.textContent = "Нэвтрэх";
-      formSub.textContent = "Утасны дугаар эсвэл Google-ээр нэвтэрнэ үү.";
+      authTitle.textContent = "Нэвтрэх";
+      authSub.textContent = "8 оронтой утасны дугаар + 4 оронтой ПИН эсвэл Google-ээр орно уу.";
     });
 
     tabRegister.addEventListener("click", () => {
-      clearError();
+      clearAuthError();
       tabRegister.classList.add("active");
       tabLogin.classList.remove("active");
       registerForm.classList.remove("hidden");
       loginForm.classList.add("hidden");
-      formTitle.textContent = "Бүртгүүлэх";
-      formSub.textContent = "Шинэ бүртгэл үүсгэхийн тулд утасны дугаар, нууц үг оруулна уу.";
+      authTitle.textContent = "Бүртгүүлэх";
+      authSub.textContent = "Шинэ бүртгэл үүсгэхийн тулд дугаар ба 4 оронтой ПИН оруулна уу.";
     });
 
-    // Зөвхөн 8 оронтой тоо оруулах
+    // Input restrictions: 8-digit phone, 4-digit PIN
     ["login-phone", "reg-phone"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("input", () => {
         el.value = el.value.replace(/\D/g, "").slice(0, 8);
       });
     });
+    ["login-pin", "reg-pin", "reg-pin-confirm"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        el.value = el.value.replace(/\D/g, "").slice(0, 4);
+      });
+    });
 
-    function toInternalEmail(phoneInputVal) {
-      const digits = (phoneInputVal || "").replace(/\D/g, "");
-      if (digits.length !== 8) return null;
-      return `${digits}@${PHONE_DOMAIN}`;
+    function parsePhone8(val) {
+      const digits = (val || "").replace(/\D/g, "");
+      return digits.length === 8 ? digits : null;
     }
 
-    // Google-ээр нэвтрэх
+    function parsePin4(val) {
+      const digits = (val || "").replace(/\D/g, "");
+      return digits.length === 4 ? digits : null;
+    }
+
+    function toPhoneAuthCredentials(phone8, pin4) {
+      return {
+        email: `${phone8}@${PHONE_DOMAIN}`,
+        // Firebase нь нууц үгэнд дор хаяж 6 тэмдэгт шаарддаг тул 4 оронтой ПИН-ийг баталгаат формат руу хөрвүүлнэ
+        password: `k991_${pin4}_pin`
+      };
+    }
+
+    // Google Sign-in
     document.getElementById("google-login-btn").addEventListener("click", async () => {
-      clearError();
+      clearAuthError();
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         await auth.signInWithPopup(provider);
       } catch (err) {
-        showError("Google нэвтрэлт амжилтгүй боллоо: " + err.message);
+        showAuthError("Google нэвтрэлт амжилтгүй боллоо: " + err.message);
       }
     });
 
-    // Дугаар + Нууц үгээр нэвтрэх
+    // Phone + 4-digit PIN Login
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      clearError();
-      const email = toInternalEmail(document.getElementById("login-phone").value);
-      const password = document.getElementById("login-password").value;
+      clearAuthError();
+      const phone8 = parsePhone8(document.getElementById("login-phone").value);
+      const pin4 = parsePin4(document.getElementById("login-pin").value);
 
-      if (!email) return showError("8 оронтой утасны дугаараа зөв оруулна уу.");
-      if (password.length < 6) return showError("Нууц үг дор хаяж 6 тэмдэгт байна.");
+      if (!phone8) return showAuthError("8 оронтой утасны дугаараа зөв оруулна уу.");
+      if (!pin4) return showAuthError("4 оронтой ПИН кодоо зөв оруулна уу.");
 
+      const { email, password } = toPhoneAuthCredentials(phone8, pin4);
       try {
         await auth.signInWithEmailAndPassword(email, password);
       } catch (err) {
-        showError("Утасны дугаар эсвэл нууц үг буруу байна.");
+        showAuthError("Утасны дугаар эсвэл 4 оронтой ПИН код буруу байна.");
       }
     });
 
-    // Шинэ бүртгэл үүсгэх
+    // Phone + 4-digit PIN Register
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      clearError();
-      const email = toInternalEmail(document.getElementById("reg-phone").value);
-      const password = document.getElementById("reg-password").value;
-      const confirm = document.getElementById("reg-password-confirm").value;
+      clearAuthError();
+      const phone8 = parsePhone8(document.getElementById("reg-phone").value);
+      const pin4 = parsePin4(document.getElementById("reg-pin").value);
+      const pinConfirm = parsePin4(document.getElementById("reg-pin-confirm").value);
 
-      if (!email) return showError("8 оронтой утасны дугаараа зөв оруулна уу.");
-      if (password.length < 6) return showError("Нууц үг хамгийн багадаа 6 тэмдэгт байх ёстой.");
-      if (password !== confirm) return showError("Давтсан нууц үг таарахгүй байна.");
+      if (!phone8) return showAuthError("8 оронтой утасны дугаараа зөв оруулна уу.");
+      if (!pin4) return showAuthError("4 оронтой ПИН код оруулна уу.");
+      if (pin4 !== pinConfirm) return showAuthError("Давтсан 4 оронтой ПИН код таарахгүй байна.");
 
+      const { email, password } = toPhoneAuthCredentials(phone8, pin4);
       try {
         await auth.createUserWithEmailAndPassword(email, password);
       } catch (err) {
         if (err.code === "auth/email-already-in-use") {
-          showError("Энэ дугаар бүртгэлтэй байна. 'Нэвтрэх' хэсгээр орно уу.");
+          showAuthError("Энэ дугаар аль хэдийн бүртгэлтэй байна. 'Нэвтрэх' таб руу орно уу.");
         } else {
-          showError("Бүртгүүлэхэд алдаа гарлаа: " + err.message);
+          showAuthError("Бүртгүүлэхэд алдаа гарлаа: " + err.message);
         }
       }
     });
 
-    // Гарах
+    // Logout
     document.getElementById("logout-btn").addEventListener("click", async () => {
       await auth.signOut();
     });
 
-    // Нэвтэрсэн эсэхийг шалгаж дэлгэц солих
+    // ================= MOVIES STORAGE =================
+    function getMovies() {
+      const saved = localStorage.getItem("kino991_movies_v1");
+      if (!saved) {
+        localStorage.setItem("kino991_movies_v1", JSON.stringify(DEFAULT_MOVIES));
+        return DEFAULT_MOVIES;
+      }
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : DEFAULT_MOVIES;
+      } catch {
+        return DEFAULT_MOVIES;
+      }
+    }
+
+    function saveMovies(list) {
+      localStorage.setItem("kino991_movies_v1", JSON.stringify(list));
+    }
+
+    function buildEmbedOrVideoHtml(url) {
+      const clean = (url || "").trim();
+      // Streamable холбоосыг автоматаар embed болгох
+      const streamableMatch = clean.match(/streamable\.com\/(?:e\/)?([a-zA-Z0-9]+)/);
+      if (streamableMatch) {
+        return `<iframe src="https://streamable.com/e/${streamableMatch[1]}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+      return `<video src="${clean}" controls autoplay playsinline></video>`;
+    }
+
+    function renderMovies() {
+      const movies = getMovies();
+      const grid = document.getElementById("movie-grid");
+      document.getElementById("movie-count-text").textContent = `${movies.length} кино`;
+
+      const isAdmin = currentUser && (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+      if (!movies.length) {
+        grid.innerHTML = `<p class="muted">Одоогоор кино нэмэгдээгүй байна.</p>`;
+        return;
+      }
+
+      grid.innerHTML = movies.map((m, idx) => `
+        <article class="movie-card">
+          <img class="movie-thumb" src="${m.thumb || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=60'}" alt="${m.title}" />
+          <div class="movie-body">
+            <h4 class="movie-title">${m.title}</h4>
+            <div class="muted">${m.episode || "16:9"}</div>
+            <p class="muted" style="margin:0;">${m.desc || ""}</p>
+            <div class="movie-actions">
+              <button class="btn-primary" style="margin-top:0; padding:8px 10px; font-size:13px;" onclick="playMovieByIndex(${idx})">▶ Үзэх</button>
+              ${isAdmin ? `<button class="btn-danger" onclick="deleteMovieByIndex(${idx})">Устгах</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.playMovieByIndex = function(idx) {
+      const movies = getMovies();
+      const movie = movies[idx];
+      if (!movie) return;
+
+      activeMovie = movie;
+      document.getElementById("now-playing-title").textContent = movie.title;
+      document.getElementById("now-playing-episode").textContent = movie.episode || "16:9";
+      document.getElementById("player-box").innerHTML = buildEmbedOrVideoHtml(movie.url);
+
+      // Сүүлд үзсэн киног автоматаар адал явдалд тэмдэглэх
+      const adv = getAdventure();
+      adv.lastMovie = movie.title;
+      if (!adv.episode && movie.episode) adv.episode = movie.episode;
+      saveAdventure(adv);
+      renderAdventure();
+      document.getElementById("player-box").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.deleteMovieByIndex = function(idx) {
+      const movies = getMovies();
+      movies.splice(idx, 1);
+      saveMovies(movies);
+      renderMovies();
+    };
+
+    // Admin add movie
+    document.getElementById("add-movie-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("movie-title-input").value.trim();
+      const episode = document.getElementById("movie-ep-input").value.trim() || "16:9";
+      const url = document.getElementById("movie-url-input").value.trim();
+      const thumb = document.getElementById("movie-thumb-input").value.trim();
+      const desc = document.getElementById("movie-desc-input").value.trim();
+
+      if (!title || !url) return;
+
+      const movies = getMovies();
+      movies.unshift({
+        id: "m-" + Date.now(),
+        title,
+        episode,
+        url,
+        thumb,
+        desc
+      });
+      saveMovies(movies);
+      renderMovies();
+      e.target.reset();
+
+      const toast = document.getElementById("admin-toast");
+      toast.textContent = `✓ "${title}" жагсаалтад нэмэгдлээ.`;
+      setTimeout(() => { toast.textContent = ""; }, 3000);
+    });
+
+    // ================= ADVENTURE / PROGRESS =================
+    function getAdventureKey() {
+      return `kino991_adventure_${currentUser ? currentUser.uid : "guest"}`;
+    }
+
+    function getAdventure() {
+      try {
+        return JSON.parse(localStorage.getItem(getAdventureKey())) || {
+          lastMovie: "—",
+          episode: "",
+          percent: 0,
+          note: ""
+        };
+      } catch {
+        return { lastMovie: "—", episode: "", percent: 0, note: "" };
+      }
+    }
+
+    function saveAdventure(data) {
+      localStorage.setItem(getAdventureKey(), JSON.stringify(data));
+    }
+
+    function renderAdventure() {
+      const adv = getAdventure();
+      const pct = Math.max(0, Math.min(100, Number(adv.percent) || 0));
+
+      document.getElementById("adventure-progress-bar").style.width = `${pct}%`;
+      document.getElementById("adventure-percent-text").textContent = `${pct}%`;
+      document.getElementById("adventure-last-movie").textContent = `Сүүлийн кино: ${adv.lastMovie || "—"}`;
+
+      const parts = [];
+      if (adv.episode) parts.push(`Анги: ${adv.episode}`);
+      if (adv.note) parts.push(`Тэмдэглэл: ${adv.note}`);
+      document.getElementById("adventure-summary").textContent =
+        parts.length ? parts.join(" • ") : "Адал явдлын явцаа энд хадгалж болно.";
+
+      document.getElementById("adv-episode-input").value = adv.episode || "";
+      document.getElementById("adv-percent-input").value = pct || "";
+      document.getElementById("adv-note-input").value = adv.note || "";
+    }
+
+    document.getElementById("save-adventure-btn").addEventListener("click", () => {
+      const adv = getAdventure();
+      adv.episode = document.getElementById("adv-episode-input").value.trim();
+      adv.percent = Math.max(0, Math.min(100, Number(document.getElementById("adv-percent-input").value) || 0));
+      adv.note = document.getElementById("adv-note-input").value.trim();
+      if (activeMovie) adv.lastMovie = activeMovie.title;
+      saveAdventure(adv);
+      renderAdventure();
+    });
+
+    // ================= SUBSCRIPTION PLANS =================
+    function getPlanKey() {
+      return `kino991_plan_${currentUser ? currentUser.uid : "guest"}`;
+    }
+
+    function renderPlanBadge() {
+      const badge = document.getElementById("plan-status-badge");
+      const raw = localStorage.getItem(getPlanKey());
+      if (!raw) {
+        badge.textContent = "Багц: Идэвхгүй";
+        badge.classList.remove("active-plan");
+        return;
+      }
+      try {
+        const plan = JSON.parse(raw);
+        badge.textContent = `Багц: ${plan.days} хоног (${plan.price})`;
+        badge.classList.add("active-plan");
+      } catch {
+        badge.textContent = "Багц: Идэвхгүй";
+      }
+    }
+
+    document.querySelectorAll(".select-plan-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const days = btn.dataset.days;
+        const price = btn.dataset.price;
+        localStorage.setItem(getPlanKey(), JSON.stringify({ days, price, activatedAt: Date.now() }));
+        renderPlanBadge();
+        const toast = document.getElementById("plan-toast");
+        toast.textContent = `✓ ${days} хоногийн багц (${price}) сонгогдлоо.`;
+        setTimeout(() => { toast.textContent = ""; }, 3500);
+      });
+    });
+
+    // ================= AUTH STATE LISTENER =================
     auth.onAuthStateChanged((user) => {
+      currentUser = user;
       if (user) {
         authScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
 
-        const isPhone = (user.email || "").endsWith(`@${PHONE_DOMAIN}`);
-        const label = isPhone ? `+976 ${user.email.split("@")[0]}` : user.email;
-        document.getElementById("user-display").textContent = label;
+        const email = user.email || "";
+        const isPhoneUser = email.endsWith(`@${PHONE_DOMAIN}`);
+        const display = isPhoneUser ? `+976 ${email.split("@")[0]}` : (user.displayName || email);
+        document.getElementById("user-label").textContent = display;
 
-        const isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const isAdmin = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
         document.getElementById("admin-badge").classList.toggle("hidden", !isAdmin);
+        document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
+
+        renderPlanBadge();
+        renderAdventure();
+        renderMovies();
       } else {
         appScreen.classList.add("hidden");
         authScreen.classList.remove("hidden");
